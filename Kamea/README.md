@@ -1,0 +1,266 @@
+# The interface
+
+This describes what any system has of its world, and nothing past that. "Any system"
+includes a rock, a piston and a thermostat. The starting point is chosen, not proved:
+we say where we stop, stay consistent, and see how far it goes.
+
+## Assumed
+
+1. **Showing.** A quale at a place, neither ever without the other. Each place has its own
+   quales. Within a place, two quales are the same or different, and that is all that can
+   be said of them there: a quale cannot be opened from its place.
+2. **Uniting.** Showings are put into places of something new, which can itself be put
+   into places. How they are united depends on the system as well as on what shows.
+
+Only for systems that describe themselves:
+
+3. **Again.** The system can use its own rule on a result.
+
+Built things depend on showings, and showings do not depend on what is built from them.
+This says nothing about which is noticed first.
+
+## Built from these
+
+- **Comparator**: brings what shows at several places to one place. "The same green" at two
+  places means the same quale at that one.
+- **Role**: a place inside something built.
+- **Unordered group**: something built, ignoring which place is which.
+- **Description**: something built that a system can act on as a rule.
+
+## Narrative
+
+Wavelengths, neurons, neural networks, the same wife, where a system's bounds are, memory,
+acting, and what something stands for. Narrative does not mean wrong. It means built, by some
+system, on top of what shows. An account in these terms can show that the framework fits;
+it cannot prove the starting point, because it uses it.
+
+## Left out on purpose
+
+Time, a final "me", what lies behind the quales, which bounds are useful, and what is
+noticed first.
+
+## What is proved
+
+In `Interface/Base.lean`, which starts from the assumptions above:
+
+| Statement | Name |
+|---|---|
+| With no comparator, nothing given relates the quales of two places | `nothing_across` |
+| One comparator never goes round in a circle | `no_circle` |
+| Everything built has something showing in it | `rests_on_showing` |
+| The parts can be had back, each from its own place | `parts_kept` |
+| One quale in two places is not one quale | `two_not_one` |
+| Exchanging the places makes no difference exactly when the parts are alike | `no_which` |
+| Finitely many quales, two or more, cannot do the work of uniting | `uniting_needed` |
+| One rule can take the same dots two ways, according to what else is held | `held_matters` |
+| One system reads every description, its own included | `reads`, `reads_itself` |
+| Any system that reads every description uses its own rule again | `again_needed` |
+
+In the other files: which abilities a reader must have (`Interface/Forced.lean`), and the same
+questions without order (`Interface/Unordered.lean`). `Interface/Places.lean` and `Interface/Comparator.lean` are earlier
+drafts; `Interface/Base.lean` uses one result from the first.
+
+## A Lisp on this base
+
+`Lisp/Basic.lean` is a small Lisp in the manner of McCarthy's of 1960, with its interpreter
+written as one rule of the self-describing system. The only assumptions are the three above.
+
+| Statement | Name |
+|---|---|
+| The system gives a program's result exactly when the language does, and the same one | `lisp_correct` |
+| It gives nothing else | `lisp_only` |
+| The general reader, given the interpreter's description, is the Lisp too | `read_lisp` |
+| `equal` is a program, and right on everything made of atoms and pairs | `equal_right` |
+| `eq?` of a pair with itself is an error | `eq_of_pair` |
+| A function keeps the values it was made with | `keeps_its_own` |
+
+A function is a body united with the values it holds. Underneath it can be opened like
+anything built; the language has no form that does so. `if` accepts true and false and
+nothing else: a question that does not apply is an error, here as in `eq?`. Choices, not
+forced: the list of forms, the strict `if`, left before right, and variables written as
+numbers.
+
+### The tower
+
+`Lisp/Tower.lean` writes the interpreter again, this time in the Lisp. It can then interpret
+itself, interpreting itself, and so on to any height.
+
+| Statement | Name |
+|---|---|
+| At every height, a closed program has the same value or the same error, whenever no function is in it | `tower_correct` |
+| At every height, it runs for ever exactly when the program does | `tower_ends` |
+| All of this holds on the seven-ability system | `tower_on_the_base` |
+
+Values stand for themselves, so the interpreter needs no marks, and `if`, errors and the
+order of evaluation are handed down to the level below. That makes it short, and means that
+it does not explain them: a reader who took them otherwise would read it otherwise. A result
+with a function in it is matched by one that stands for it, not by the same one. Forms are
+named by eleven atoms.
+
+### The interpreter that takes nothing from below
+
+`Lisp/Explicit.lean` writes the interpreter a third time. This one marks every value, tests before
+it acts, writes errors out, and keeps functions as data. It never comes to a case that the
+core of the language does not cover.
+
+The question is what it tells a stranger. The stranger has a *machine*: the core of the
+language, and any behaviour at all where the core is silent (`car` of an atom, `if` on a
+pair, a pair applied, `pair?` of a function, a variable with no binder, and so on).
+
+| Statement | Name |
+|---|---|
+| On every such machine, it gives exactly our language's results, errors written out | `explicit_anywhere` |
+| If it is right about the machine it runs on, that machine's language is ours | `explicit_settles` |
+| It is right about a machine exactly when that machine's language is ours | `fits_iff` |
+| It is right about ours | `ours_fits` |
+| A machine whose `if` may take the first branch on some pair is found out | `loose_if_found` |
+
+"Language" here means which function-free values each closed program has. An error and a run
+without end are not told apart in that comparison, though the interpreter does write the
+error out.
+
+### The order of evaluation
+
+In `Lisp/Order.lean` the stranger's machine may also put off any argument, or either part of a
+pair, each time as it likes, and work it out only if it is needed.
+
+| Statement | Name |
+|---|---|
+| Any program that has a value when everything is worked out first, meeting no silent case, has that value and no other on every such machine | `same_in_any_order` |
+| On every such machine, the interpreter gives exactly our language's results, and nothing when the program runs for ever | `explicit_in_any_order` |
+| It is right about a machine exactly when that machine's language is ours | `fits_order_iff` |
+| It is right about ours | `ours_fits_order` |
+| A machine that may put off an argument, or a part of a pair, that has no value is found out | `late_argument_found`, `late_first_found`, `late_second_found` |
+
+The first is about every program. The second needs how this interpreter is written: it calls
+itself only as the last thing it does, so nothing put off can hide an endless run.
+
+### The conditional
+
+In `Lisp/If.lean` the stranger's `if` may be another one too. On true it may take either branch,
+and on false either; and it may have to work out the other branch as well, when it takes the
+first, when it takes the second, or both. That is sixteen rules, of which one is ours.
+
+| Statement | Name |
+|---|---|
+| If the interpreter is right about the machine it runs on, the rule is ours | `if_settled` |
+| And so the machine's language is ours: the conditional, the order and the silent cases together | `explicit_settles_all` |
+| It is right about ours | `ours_fits_all` |
+| How the other fifteen are found out | `false_first`, `always_second`, `both_none`, `first_too` |
+
+It is assumed that the rule is one rule and not a different one each time, and that on what
+is neither true nor false `if` takes one of its branches or gives nothing; it does not make
+up an answer of its own.
+
+### What the stranger must still have
+
+The other core rules, with variables bound where they are written, and with true and false as
+the answers of `eq?` and `pair?`; and how programs are written as data. A machine sees the
+case in hand, not the rest of the run. What is put off is worked out afresh each time; a
+machine that remembers the answer is not covered.
+
+### Which forms are needed
+
+`Lisp/Needed.lean` asks of each of the ten forms whether the Lisp could do without it: `quote`,
+variables, `lambda`, application, `if`, `car`, `cdr`, `pair?`, `cons` and `eq?`.
+
+| Statement | Name |
+|---|---|
+| Any interpreter for the Lisp, written in the Lisp, uses every one of them | `all_needed` |
+| There is one | `self_interprets` |
+| No form can be translated away, piece by piece, with constants and application kept as they are | `no_way_round` |
+| Without application every program ends | `always_ends` |
+| Without `quote` the only atoms to be had are true and false | `only_true_false` |
+| Leave a form out, and inputs that differ only in what it would have shown are treated the same | `same_look` |
+| Some programs have answers deeper than themselves, by as much as you like | `deep_program` |
+
+An interpreter here is given a closed program as data and gives the same function-free values.
+The result is about this list of forms, and this way of writing programs as data: a form's name
+is the first part of a pair, and a value stands for itself. It does not say that no other list
+would do, or a shorter one with other forms in it.
+
+### Why not fewer: tree calculus
+
+Barry Jay's tree calculus has one node and five rules, and no quotation: every program can be
+opened as it is. `Trees.lean` and `Lisp/Equals.lean` compare it with the Lisp on one point.
+
+| | Statement | Name |
+|---|---|---|
+| Lisp | Programs with the same results can be exchanged anywhere, and no function-free answer changes | `equals_for_equals` |
+| Lisp | Functions that give the same on every argument are the same to every program | `functions_alike` |
+| Lisp | There are different functions of that kind | `written_otherwise` |
+| Trees | Any two different programs are told apart by a program | `told_apart` |
+| Trees | Nothing can be put for a program but itself | `only_itself` |
+| Trees | That holds even of programs that give the same on every input | `same_but_told_apart` |
+
+In the Lisp a program can be opened only if it was quoted, and a function never. This is one
+difference, not a proof that it is why the Lisp has more forms.
+
+### How small, with equals for equals
+
+`Small/Basic.lean` and `Small/Needed.lean` ask it the other way round: start from lambda calculus and
+add what it takes to interpret itself from its own text, with answers that are data. Three forms
+do it, six in all: variables, `lambda`, application, `nil`, `cons`, and `split`, which asks
+whether data is nil or a pair and if a pair gives its two parts.
+
+| Statement | Name |
+|---|---|
+| It interprets itself from its own text, to any height | `self_interprets`, `tower_correct` |
+| Equals may be put for equals; functions that behave the same are the same to every program | `equals_for_equals`, `functions_alike` |
+| So no program turns a function into its text | `no_quoting` |
+| An interpreter written in it uses every form but perhaps `nil` | `five_needed` |
+| Without `nil`, a program by itself gives no data | `nothing_to_show` |
+| `car`, `cdr` and `pair?` are uses of `split` | `car_is`, `cdr_is`, `pairp_is` |
+
+Against the ten forms of the Lisp: `quote` is not needed as a form, since data can be written out
+with `nil` and `cons`; `car`, `cdr`, `pair?` and `if` are one form; `eq?` goes because there is
+one atom. There are no errors here: a program that goes wrong gives nothing, as one that never
+ends does. Not shown: that six is the least there can be. The forms are needed given this list
+of six, and another list might be shorter.
+
+### The Lisp, translated into the six
+
+`Small/FromLisp.lean` turns every program of the ten-form Lisp into a program of the six forms, piece by
+piece: a program's translation is put together from those of its parts.
+
+| Statement | Name |
+|---|---|
+| The same function-free results: values, and errors with the same thing at fault | `same_answer` |
+| An unbound variable is the same error | `same_unbound` |
+| It ends exactly when the program does | `same_end` |
+| The six forms can interpret the translation, to any height | `tower_down` |
+
+Atoms are numbered. The cost is marks: in the six forms nothing can ask whether a value is a
+function, but the Lisp can, by `pair?` and by its errors. So every value carries a mark of its
+kind and every result a mark of whether it went well. Not shown: that equals in the Lisp stay
+equal once translated, where a six-form program could hand them things that carry no marks.
+
+## What Lean's version chooses
+
+These are choices made to write it down, not further claims about the world.
+
+- It unites two things at a time. `row_injective` shows any finite number can be had that way.
+- The self-description results are about one place, with seven of its quales used as marks,
+  and seven abilities as the menu. "Needed" means needed relative to that menu.
+- Rules are tried in an order (this, else that), even in the version without ordered groups.
+- In `uniting_needed` the quales are finitely many. With infinitely many it can fail.
+
+## Open
+
+Can something built show as a single quale at some place, so that it can no longer be opened
+there? Nothing above depends on the answer, and it may differ from system to system. It will
+matter for systems stacked in levels, where one passes a single signal to the next. If a
+place has finitely many quales, two or more, then by `uniting_needed` some different built
+things would have to show there as the same quale.
+
+## Credits
+
+The first assumption is inspired by Husserl, who would not accept all of it: he starts from
+things, not quales, and from consciousness, not any system. *Role* is close to his
+*syntactical form* (*Formale und transzendentale Logik*, 1929, Appendix I). That appendix is
+about judgments; applying it to quales is our step.
+
+Tree calculus is Barry Jay's (*Reflective Programs in Tree Calculus*, 2021), with the rules
+now used at treecalcul.us, suggested by Johannes Bader. That one program can compare any two is
+his Theorems 11 and 12. Mitchell Wand (*The Theory of Fexprs is Trivial*, 1998) found the like
+for a Lisp whose functions can see their arguments unevaluated.

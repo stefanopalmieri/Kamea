@@ -1,22 +1,26 @@
-import Kamea.Basic
-import Kamea.BaseAxiomDerivation
-import Kamea.BasePlusA7Derivation
-import Kamea.OntologicalSchema
-import Kamea.Psi16
-import Kamea.Psi16Full
-import Kamea.Psi16Discoverable
-import Kamea.Psi16Rigidity
-import Kamea.Psi16ActualityIrreducibility
-import Kamea.PsiStructure
-import Kamea.PsiUniversalBounds
-import Kamea.PsiCountermodels
--- Categorical foundation (standard vocabulary)
-import Kamea.CategoricalFoundation
-import Kamea.CatKripkeWall
-import Kamea.CatWitness
-import Kamea.CatForcedDistinctness
-import Kamea.CatRigidity
-import Kamea.CatDiscoverable
-import Kamea.CatActualityIrreducibility
--- Kripke wall paper (self-contained, minimal structure)
-import Kamea.CatKripkeWallMinimal
+-- The interface: what any system has of its world
+import Kamea.Interface.Places
+import Kamea.Interface.Comparator
+import Kamea.Interface.SelfDescription
+import Kamea.Interface.Forced
+import Kamea.Interface.Unordered
+import Kamea.Interface.Base
+
+-- The Lisp of ten forms, its interpreters, and what they settle
+import Kamea.Lisp.Basic
+import Kamea.Lisp.Tower
+import Kamea.Lisp.TowerRuns
+import Kamea.Lisp.TowerRunsNo
+import Kamea.Lisp.Explicit
+import Kamea.Lisp.Order
+import Kamea.Lisp.If
+import Kamea.Lisp.Needed
+import Kamea.Lisp.Equals
+
+-- The six forms, and the Lisp translated into them
+import Kamea.Small.Basic
+import Kamea.Small.Needed
+import Kamea.Small.FromLisp
+
+-- Tree calculus, for comparison
+import Kamea.Trees
