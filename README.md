@@ -68,8 +68,6 @@ There is no program to run yet: no reader, no prompt, no compiler.
 - [finite-magma-independence](https://github.com/stefanopalmieri/finite-magma-independence)
   is the work in between, on finite tables. The files here began in its `Interface/` folder,
   at commit `34d1de1`.
-- [kamea-machine](https://github.com/stefanopalmieri/kamea-machine) is a Rust host for that
-  work.
 
 ## License
 
