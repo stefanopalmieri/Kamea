@@ -24,6 +24,7 @@ import Kamea.Small.Needed
 import Kamea.Small.FromLisp
 import Kamea.Small.Settled
 import Kamea.Small.Values
+import Kamea.Lisp.Values
 
 -- Sending, and able to ask what kind of thing it was handed
 import Kamea.Ask.Basic

@@ -256,8 +256,8 @@ piece: a program's translation is put together from those of its parts.
 | It ends exactly when the program does | `same_end` |
 | The six forms can interpret the translation, to any height | `tower_down` |
 
-Atoms are numbered. The cost is marks: in the six forms nothing can ask whether a value is a
-function, but the Lisp can, by `pair?` and by its errors. So every value carries a mark of its
+Atoms are numbered. The cost is marks: in the six forms a function can be asked nothing
+without going wrong, but in the Lisp `pair?` answers no of it, and an error says what was at fault. So every value carries a mark of its
 kind and every result a mark of whether it went well. Not shown: that equals in the Lisp stay
 equal once translated, where a six-form program could hand them things that carry no marks.
 
@@ -306,7 +306,15 @@ between them: programs as text, and values, where those no program can tell apar
 
 In Longley's setting of partial combinatory algebras this is an adjunction, with the interpreter as
 its counit. The table has what that comes to here; the adjunction itself is not stated in Lean.
-It does not single out this language: others should have the same.
+
+It does not single out this language. `Lisp/Values.lean` has every statement of the table for the
+ten-form Lisp, under the same names, with its many atoms and its errors: there what the
+interpreter gives for an error is the same error, with something like at fault. Two things differ:
+
+| Statement | Name |
+|---|---|
+| What gives data on the function that never answers gives the same on every function and every atom, but not on pairs | `Lisp.Values.all_the_same` |
+| So no program answers whether a thing is a function; from outside it can be seen, by an error | `no_function_test`, `seen_outside` |
 
 ### Nothing returns
 

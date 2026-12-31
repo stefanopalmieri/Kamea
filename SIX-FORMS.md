@@ -122,8 +122,8 @@ Take programs in two ways. As **text** they are data, and everything about them 
 
 This is a well-known kind of pairing, an adjunction, in John Longley's setting for comparing worlds
 of programs. We have proved the parts in Lean, not yet the statement in his terms. It says
-what kind of thing a language that reads its own text is. It does not say which: other languages
-should have the same pairing. That the text is made of `nil` and pairs is what is Lisp about it.
+what kind of thing a language that reads its own text is. It does not say which: the ten-form Lisp
+has the same pairing, proved in the same way, though it has many atoms and errors. That the text is made of `nil` and pairs is what is Lisp about it.
 
 ## What is taken for granted
 
@@ -167,7 +167,8 @@ With nothing closed, as in tree calculus, no two different programs are ever equ
 - That these six forms are, together, some object mathematicians already study. We looked, and
   found the pairing above but not the whole.
 - Whether programs should be able to ask if a thing is a function. Here they cannot: to `split` a
-  function goes wrong. In the ten-form Lisp they can.
+  function goes wrong. Nor can they in the ten-form Lisp: `pair?` says no of functions and of
+  atoms alike, and any question that would part the two ends the program with an error.
 - That anyone would come to this language from nothing.
 
 And there is nothing to run. The language exists as definitions and proofs in Lean: there is no
@@ -211,6 +212,8 @@ meaning on any machine that shares the rules, and all of it checked by a proof a
 | The long one reads itself, to any height | `Settled.tower_correct` | `Small/Settled.lean` |
 | The short interpreter is right about functions too | `interp_alike`, `tower_alike` | `Small/Values.lean` |
 | Text to value, and not back; text is the most general way | `read_text`, `no_writing`, `most_general` | `Small/Values.lean` |
+| The ten-form Lisp has the same pairing | the same names | `Lisp/Values.lean` |
+| No program of it answers whether a thing is a function | `no_function_test` | `Lisp/Values.lean` |
 | The ten-form Lisp translates into the six | `same_answer`, `same_end` | `Small/FromLisp.lean` |
 | The six translate into sending, and into three places | `same_answer`, `tower_down` | `Ask/FromSmall.lean`, `Three/FromAsk.lean` |
 
