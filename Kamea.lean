@@ -23,10 +23,10 @@ import Kamea.Small.Basic
 import Kamea.Small.Needed
 import Kamea.Small.FromLisp
 
--- Sending: the same with nothing that returns
-import Kamea.Send.Basic
-import Kamea.Send.FromSmall
-import Kamea.Send.Anyhow
+-- Sending, and able to ask what kind of thing it was handed
+import Kamea.Ask.Basic
+import Kamea.Ask.FromSmall
+import Kamea.Ask.Settled
 
 -- Tree calculus, for comparison
 import Kamea.Trees

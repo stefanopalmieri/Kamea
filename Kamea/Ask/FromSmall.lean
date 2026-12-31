@@ -1,4 +1,4 @@
-import Kamea.Send.Basic
+import Kamea.Ask.Basic
 import Kamea.Small.Basic
 
 /-! # The six forms, by sending
@@ -12,7 +12,7 @@ Herbelin (2000).
 
 The order of the six forms' evaluation (function, then argument) is written out here, in the
 translation of `app` and `cons`. -/
-namespace Kamea.Send
+namespace Kamea.Ask
 open Kamea.Small (Prog)
 
 def dead : Cmd := .send .nil .nil
@@ -24,23 +24,23 @@ def two (f : Nat → Nat) : Nat → Nat | 0 => 0 | 1 => 1 | n+2 => f n + 3
 /-- `tr p f k`: work out `p`, whose variable `n` is `f n`, and send what comes to variable `k`. -/
 def tr : Prog → (Nat → Nat) → Nat → Cmd
   | .var n, f, k => .send (.var k) (.var (f n))
-  | .lam b, f, k => .send (.var k) (.close (.split (.var 0) dead (tr b (one f) 0)))
+  | .lam b, f, k => .send (.var k) (.close (.split (.var 0) dead (tr b (one f) 0) dead))
   | .app a b, f, k => .send (.close (tr a (up 1 f) 0)) (.close
       (.send (.close (tr b (up 2 f) 0)) (.close (.send (.var 1) (.cons (.var 0) (.var (k+2)))))))
   | .nil, _, k => .send (.var k) .nil
   | .cons a b, f, k => .send (.close (tr a (up 1 f) 0)) (.close
       (.send (.close (tr b (up 2 f) 0)) (.close (.send (.var (k+2)) (.cons (.var 1) (.var 0))))))
   | .split c n p, f, k => .send (.close (tr c (up 1 f) 0)) (.close
-      (.split (.var 0) (tr n (up 1 f) (k+1)) (tr p (two f) (k+3))))
-/-- A whole program: no variables but whoever asked. -/
-def down (p : Prog) : Cmd := tr p (· + 1) 0
+      (.split (.var 0) (tr n (up 1 f) (k+1)) (tr p (two f) (k+3)) dead))
+/-- A whole program: no variables but the two places of whoever asked. -/
+def down (p : Prog) : Cmd := tr p (· + 2) 0
 
 mutual
 /-- A value of the six forms, and what stands for it here. -/
 inductive Is : Small.Val → Val → Prop
   | nil : Is .nil .nil
   | pair {x y x' y'} : Is x x' → Is y y' → Is (.pair x y) (.pair x' y')
-  | fn {b ρ f τ} : IsE ρ f τ → Is (.fn b ρ) (.box (.split (.var 0) dead (tr b (one f) 0)) τ)
+  | fn {b ρ f τ} : IsE ρ f τ → Is (.fn b ρ) (.box (.split (.var 0) dead (tr b (one f) 0) dead) τ)
 inductive IsE : Small.Env → (Nat → Nat) → Env → Prop
   | nil {f τ} : (∀ n, τ.get (f n) = none) → IsE .nil f τ
   | cons {v v' ρ f τ} : τ.get (f 0) = some v' → Is v v' → IsE ρ (fun n => f (n+1)) τ → IsE (.cons v ρ) f τ
@@ -141,7 +141,7 @@ theorem came : ∀ (N : Nat) (p : Prog) {ρ f τ k κ r}, go N (tr p f k) τ = .
   | var i =>
     rcases hρ.get i with ⟨w, v', a, b, c⟩ | ⟨a, b⟩
     · exact ⟨w, v', N, .var a, c, Nat.le_refl _, give_is (by simp [tr, step, look, hk, b, Env.get]) h⟩
-    · have : step (tr (.var i) f k) τ = .stuck := by simp only [tr, step, look, b]; split <;> simp_all
+    · have : step (tr (.var i) f k) τ = .silent := by simp only [tr, step, look, b]; split <;> simp_all
       cases N with
       | zero => cases h
       | succ N => simp [go, this] at h
@@ -199,12 +199,13 @@ theorem came : ∀ (N : Nat) (p : Prog) {ρ f τ k κ r}, go N (tr p f k) τ = .
       obtain ⟨v, v', n, e2, r2, l2, h⟩ := ih m3 (by omega) p h
         (.cons (v' := y') rfl hy (.cons (v' := x') rfl hx (hρ.up3 y' x' (.pair x' y')))) (k := k+3) hk
       exact ⟨v, v', n, .some e1 e2, r2, by omega, h⟩
-    | fn => cases m2 <;> simp [go, step, look, Env.get] at h
+    | fn =>
+      rcases m2 with _ | _ | _ <;> simp [go, step, look, Env.get, dead] at h
 
 /-- **The same answers.** -/
 theorem same_answer (p : Prog) (d : Small.Data) :
     Answers (down p) asked (data' d).toVal ↔ Small.Ev .nil p d.toVal := by
-  have h0 : IsE .nil (· + 1) asked := .nil fun _ => rfl
+  have h0 : IsE .nil (· + 2) asked := .nil fun _ => rfl
   constructor
   · rintro ⟨n, h⟩
     obtain ⟨v, v', m, e, i, _, g⟩ := came n p h h0 (k := 0) rfl
@@ -223,4 +224,4 @@ theorem tower_down (p : Prog) (d : Small.Data) (n : Nat) :
 
 #print axioms same_answer
 #print axioms tower_down
-end Kamea.Send
+end Kamea.Ask

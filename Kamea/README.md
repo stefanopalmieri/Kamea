@@ -263,25 +263,35 @@ equal once translated, where a six-form program could hand them things that carr
 
 ### Nothing returns
 
-`Send/` is a language with two things to do: look at data (`split`), or send something
+`Ask/` is a language with two things to do: look at something (`split`), or send something
 finished to something closed (`send`), and that is the end of one's part. Expressions are
 `nil`, `cons`, variables and `close`, and are only read off, never run. A function is a
 `split` closed up: it is sent its argument together with whatever waits for the answer.
 
+`split` has three branches: empty, a pair, or closed. The third is Scheme's `procedure?`, had as
+a branch. Whoever asks gives two places to send to, `out` and `wrong`. The rules are silent in
+two cases, something sent to data and a variable nobody bound, and there we say the program
+goes wrong.
+
 | Statement | Name |
 |---|---|
 | It interprets itself, to any height, with the same answers in data | `self_interprets`, `tower_correct` |
-| It goes wrong, or runs for ever, exactly when the program does | `tower_stuck`, `tower_ends` |
-| Every program of the six forms has the same answers translated, and through the tower | `same_answer`, `tower_down` |
-| A program that does not go wrong has the same answers on a machine that puts off what it likes, and does as it likes where the language is silent | `same_anyhow` |
-| So the interpreter is right about such a program on every such machine | `interp_anyhow` |
-| It does not settle the silent cases: what the machine does there can come through | `silence_passes` |
+| It goes wrong, or runs for ever, exactly when the program does | `tower_wrong`, `tower_ends` |
+| Given any program, the interpreter never comes to where the rules are silent | `never_silent` |
+| Where the program goes wrong, it says so, by sending to `wrong` | `says_wrong` |
+| It is right about every program on every machine that shares the rules, however long that puts things off and whatever it does where they are silent | `interp_anyhow`, `tower_anyhow` |
+| If on such a machine every program comes to the same directly and read, the machine's language is this one | `settles` |
+| There is such a machine, and there are others, with other languages | `settles_applies`, `otherwise` |
+| Every program of the six forms has the same answers translated | `same_answer`, `tower_down` |
 
-It is no smaller than the six forms: variables, three for data, and two for what is closed.
-Its interpreter is longer, 881 pairs (`self_size`) against 629. The order in which the six
-forms are worked out has not vanished; it is written out in the translation. Not shown: that
-a program of the six forms which goes wrong or never ends does the same translated. The
-stranger's machine is assumed to share the rules, and lexical scope.
+The machine shares: how text is read as a program, lexical scope, and what `split` and `send`
+do when all is well. These the interpreter does not explain. That silence means `wrong` is our
+choice; that the interpreter carries it to any machine is what is shown. A machine that does not
+notice an unbound variable it was sent counts as doing as it likes where the rules are silent.
+It is no smaller than the six forms: variables, three for data, and two for what is closed. Its
+interpreter's text is longer, 1,456 pairs (`self_size`) against 629. The order in which the six
+forms are worked out has not vanished; it is written out in the translation. Not shown: that a
+program of the six forms which goes wrong or never ends does the same translated.
 
 ## What Lean's version chooses
 
@@ -308,7 +318,7 @@ things, not quales, and from consciousness, not any system. *Role* is close to h
 *syntactical form* (*Formale und transzendentale Logik*, 1929, Appendix I). That appendix is
 about judgments; applying it to quales is our step.
 
-`Send/` is continuation-passing style. Reynolds (*Definitional Interpreters*, 1972) used it to
+`Ask/` is continuation-passing style. Reynolds (*Definitional Interpreters*, 1972) used it to
 free an interpreter from the order of the language below; Plotkin (*Call-by-name, call-by-value
 and the λ-calculus*, 1975) gave the translation and proved that order then makes no difference.
 That a function takes apart a pair of its argument and what waits is in Curien and Herbelin

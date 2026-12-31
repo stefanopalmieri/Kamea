@@ -35,13 +35,17 @@ went wrong when something does.
 - Every program of it translates into the six forms with the same answers and the same errors.
 
 **Sending.** The six forms again, in a language where nothing returns: a function is a `split`
-closed up, and one can only send to it. This is continuation-passing style, long known.
+closed up, and one can only send to it. This is continuation-passing style, long known. Its
+`split` also has a branch for something closed: one learns that it is a function, not how it
+is written.
 
 - It interprets itself, to any height, whatever the program does: answer, go wrong, or never end.
 - The six forms translate into it with the same answers.
-- There is no order of evaluation left to choose. For a program that does not go wrong, its
-  interpreter is right on any machine that shares the rules, however long the machine puts
-  things off.
+- There is no order of evaluation left to choose, and the interpreter looks before it sends. So
+  it never comes to a case the rules leave open, whatever program it is given; where the program
+  does, it says `wrong`.
+- So it is right about every program, on any machine that shares the rules. If it is also
+  right about that machine, the machine's language is this one, bad programs included.
 
 **The interface.** A few assumptions about any system: things show, and things can be put
 together. The Lisp is built on them. The six forms are not yet: they start from lambda calculus.
@@ -56,7 +60,7 @@ The statements, each with the name of its theorem, and what is assumed or not sh
 | `Kamea/Interface/` | The assumptions, and a system that reads its own description |
 | `Kamea/Lisp/` | The ten-form Lisp, its interpreters, and what they settle |
 | `Kamea/Small/` | The six forms, and the Lisp translated into them (`FromLisp.lean`) |
-| `Kamea/Send/` | Sending, its interpreter, and the six forms translated into it |
+| `Kamea/Ask/` | Sending, its interpreter and what that settles, and the six forms translated into it |
 | `Kamea/Trees.lean` | Tree calculus, for comparison |
 | `Kamea/Closed.lean` | From where a function can be opened, and from where not |
 | `Kamea/KernelRfl.lean` | A tactic used by the proofs |
