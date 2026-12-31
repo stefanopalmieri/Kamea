@@ -71,8 +71,10 @@ calls, and which has data in pairs. One of its programs can read all the others 
 everything in it can be had, by calling, from data and a finite list of beginnings. Both Lisps
 are cases of this, and so is tree calculus.
 
-**The interface.** A few assumptions about any system: things show, and things can be put
-together. The Lisp is built on them. The six forms are not yet: they start from lambda calculus.
+**The interface.** A companion, not a foundation: a few assumptions about any system (things show, and
+things can be put together), what cannot be opened from a given place, and what it is for a thing to
+be given only through its sides. The interpreter of the ten-form Lisp is written on it. The six forms
+do not rest on it: they start from lambda calculus.
 
 The statements, each with the name of its theorem, and what is assumed or not shown, are in
 [`Kamea/README.md`](Kamea/README.md).
@@ -81,7 +83,7 @@ The statements, each with the name of its theorem, and what is assumed or not sh
 
 | | |
 |---|---|
-| `Kamea/Interface/` | The assumptions, and a system that reads its own description |
+| `Kamea/Interface/` | The assumptions, a system that reads its own description, and things given through their sides |
 | `Kamea/Lisp/` | The ten-form Lisp, its interpreters, and what they settle |
 | `Kamea/Small/` | The six forms, and the Lisp translated into them (`FromLisp.lean`) |
 | `Kamea/Features/` | What a language needs to read itself |

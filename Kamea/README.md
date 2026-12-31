@@ -16,49 +16,37 @@ Only for systems that describe themselves:
 
 3. **Again.** The system can use its own rule on a result.
 
-Built things depend on showings, and showings do not depend on what is built from them.
-This says nothing about which is noticed first.
+**What this is for.** It is a companion to the Lisp, not its foundation. The ten-form Lisp below has its
+interpreter written as a rule of the self-describing system. The six forms start from lambda
+calculus: the language and its interpreters take nothing from this. Only the words "alike from
+here" are borrowed, to say that their functions are closed.
 
-## Built from these
+## Words
 
 - **Comparator**: brings what shows at several places to one place. "The same green" at two
   places means the same quale at that one.
 - **Role**: a place inside something built.
-- **Unordered group**: something built, ignoring which place is which.
 - **Description**: something built that a system can act on as a rule.
+- **Narrative**: wavelengths, neurons, where a system's bounds are, what something stands for. It does
+  not mean wrong. It means built, by some system, on top of what shows. An account in these terms can
+  show that the framework fits; it cannot prove the starting point, because it uses it.
 
-## Narrative
+Left out on purpose: time, a final "me", what lies behind the quales, and what is noticed first.
 
-Wavelengths, neurons, neural networks, the same wife, where a system's bounds are, memory,
-acting, and what something stands for. Narrative does not mean wrong. It means built, by some
-system, on top of what shows. An account in these terms can show that the framework fits;
-it cannot prove the starting point, because it uses it.
+## What is proved of the assumptions
 
-## Left out on purpose
-
-Time, a final "me", what lies behind the quales, which bounds are useful, and what is
-noticed first.
-
-## What is proved
-
-In `Interface/Base.lean`, which starts from the assumptions above:
+In `Interface/Base.lean`:
 
 | Statement | Name |
 |---|---|
-| With no comparator, nothing given relates the quales of two places | `nothing_across` |
-| One comparator never goes round in a circle | `no_circle` |
-| Everything built has something showing in it | `rests_on_showing` |
-| The parts can be had back, each from its own place | `parts_kept` |
-| One quale in two places is not one quale | `two_not_one` |
-| Exchanging the places makes no difference exactly when the parts are alike | `no_which` |
+| Nothing given relates the quales of two places | `nothing_across` |
 | Finitely many quales, two or more, cannot do the work of uniting | `uniting_needed` |
 | One rule can take the same dots two ways, according to what else is held | `held_matters` |
 | One system reads every description, its own included | `reads`, `reads_itself` |
 | Any system that reads every description uses its own rule again | `again_needed` |
 
-In the other files: which abilities a reader must have (`Interface/Forced.lean`), and the same
-questions without order (`Interface/Unordered.lean`). `Interface/Places.lean` and `Interface/Comparator.lean` are earlier
-drafts; `Interface/Base.lean` uses one result from the first.
+`Interface/Forced.lean` has which abilities such a reader must have: of the seven, all but `keep`
+(`forced_iff`).
 
 ## What cannot be opened from here
 
@@ -85,6 +73,52 @@ and does not call for them: its own system is open, as tree calculus is. That fu
 closed in the Lisp is a choice, made by leaving out a form that opens them. And a function is
 not had quite as a quale is: quales at one place are the same or different, and that can be
 asked of averages and of data, but never by a program of its functions.
+
+## A thing given through its sides
+
+Husserl says that a thing in space is only ever given from a side, that "a margin of determinable
+indeterminacy always remains over, however far we go", and that its complete givenness is all the same
+prescribed, as an Idea (*Ideas I*, §44 and §143, in Boyce Gibson's translation). `Interface/Sides.lean`
+takes a kind of thing, places to look from, and the look a thing has from each. Things with all the same
+looks are not told apart. A thing is *settled* if finitely many looks tell it from all the others.
+
+Such a kind has a space, in the sense of topology: a thing is near another if it has the same looks from
+many places. Three things that may hold of a kind are then well known ones:
+
+| Of the things | Of their space | |
+|---|---|---|
+| A **margin** always remains: no thing is settled | no point is isolated | `margin_iff` |
+| It is **full**: a system of looks is some thing's, if every finite part of it is | it is closed | `full_iff` |
+| They can be **told**: listed, as they can if each has a finite description | it is countable | `told_iff` |
+
+| Statement | Name |
+|---|---|
+| Not all three hold, if the places can be listed or each has finitely many looks (Baire) | `not_all_three`, `not_all_three_finite` |
+| Otherwise all three can | `all_three` |
+| Margin and told, where the places can be listed: the space is that of the rational numbers (Sierpiński) | `margin_told` |
+| Margin and full, with finitely many looks at a place as well: that of endless rows of yes and no (Brouwer) | `margin_full` |
+| Full and told: the settled things are dense, so that any other is a limit of them | `settled_dense` |
+| Each pair occurs | `functions_margin`, `functions_told`; `streams_margin`, `streams_full`; `counts_full`, `counts_told` |
+| If it is full, with finitely many looks at a place and endless variety, some thing is never settled | `one_unsettled` |
+| It may be the only one, so that a margin always remains is a further assumption | `counts_settled`, `counts_unsettled` |
+| A way of guessing that ends up right about every thing exists exactly when they can be told (looks and places that can be listed) | `guess_iff` |
+| Functions of the six forms, called on data, make up the space of rational numbers | `functions_rationals` |
+| So some system of answers that hangs together is no function's | `functions_not_full` |
+| One question settles a datum | `data_settled` |
+| Of flat things and their shadows: two settle a point, no finite number a disc | `point_settled`, `disc_unsettled` |
+| A disc and an empty ring have the same shadow from everywhere | `hollow` |
+
+That the functions make up the rational numbers does not single out Lisp: so do those of any language
+with a margin and a text for each. And the look at a call is here all that comes of it, that nothing does
+included, which a caller could never see; if only answers showed, the space would be another.
+
+That Husserl's things are full is our reading of §§143-144. If they are, and a margin remains, it follows
+that not each has a finite description *if* the places can be listed, or each has finitely many looks.
+Places around a thing in space cannot be listed, so for his own case this is an assumption and not a
+result. The mathematics is standard (Cantor, Baire, Brouwer 1910, Sierpiński 1920; Gold 1967 for
+`guess_iff`); the theorems of Sierpiński and Brouwer are proved in `Interface/Spaces.lean`, as we did not
+find them in Mathlib in that form. Not covered: time, movement, anticipation, and functions called on
+functions. None of it shows that experience is so.
 
 ## A Lisp on this base
 
@@ -418,10 +452,10 @@ is made by leaving that out of the language. Not shown: that this is all that is
 
 These are choices made to write it down, not further claims about the world.
 
-- It unites two things at a time. `row_injective` shows any finite number can be had that way.
+- It unites two things at a time. More can be had by uniting again.
 - The self-description results are about one place, with seven of its quales used as marks,
   and seven abilities as the menu. "Needed" means needed relative to that menu.
-- Rules are tried in an order (this, else that), even in the version without ordered groups.
+- Rules are tried in an order (this, else that).
 - In `uniting_needed` the quales are finitely many. With infinitely many it can fail.
 
 ## Open

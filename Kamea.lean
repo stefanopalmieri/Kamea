@@ -1,9 +1,6 @@
 -- The interface: what any system has of its world
-import Kamea.Interface.Places
-import Kamea.Interface.Comparator
 import Kamea.Interface.SelfDescription
 import Kamea.Interface.Forced
-import Kamea.Interface.Unordered
 import Kamea.Interface.Base
 import Kamea.Interface.Here
 
@@ -32,6 +29,9 @@ import Kamea.Features.Small
 import Kamea.Features.SmallForms
 import Kamea.Features.Lisp
 import Kamea.Features.Trees
+
+-- A thing given through its sides
+import Kamea.Interface.Sides
 
 -- Sending, and able to ask what kind of thing it was handed
 import Kamea.Ask.Basic

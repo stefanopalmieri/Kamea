@@ -1,7 +1,7 @@
-import Kamea.Interface.Unordered
-import Kamea.Interface.Places
+import Kamea.Interface.Forced
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.Fintype.Prod
+import Mathlib.Logic.Equiv.Basic
 
 /-! # The base
 Plain statement: `Kamea/README.md`.
@@ -14,7 +14,7 @@ Assumed of any system:
 Added only for systems that describe themselves:
 3. AGAIN. A system can use its own rule on a result (`Rule.again`).
 
-Lean unites two at a time; `row` shows that any finite number can be had that way. -/
+Lean unites two at a time; more can be had by uniting again. -/
 namespace Kamea.Interface.Base
 
 /-! ## 1. Showing -/
@@ -31,28 +31,13 @@ structure World.Showing (W : World) where
   place : W.Place
   quale : W.Quale place
 
-variable {W : World}
-
-/-- A comparator brings what shows at several places to one place, and uses the
-sameness that place already has. -/
-structure Comparator (W : World) {I : Type} (source : I → W.Place) where
-  place : W.Place
-  into : ∀ i, W.Quale (source i) → W.Quale place
-
-def Comparator.Match {I : Type} {s : I → W.Place} (k : Comparator W s) {i j : I}
-    (a : W.Quale (s i)) (b : W.Quale (s j)) : Prop := k.into i a = k.into j b
-
-/-- One comparator never goes round in a circle. -/
-theorem no_circle {I : Type} {s : I → W.Place} (k : Comparator W s) {i j l : I}
-    {a : W.Quale (s i)} {b : W.Quale (s j)} {c : W.Quale (s l)}
-    (h : k.Match a b) (h' : k.Match b c) : k.Match a c := h.trans h'
-
-/-- With no comparator, nothing given relates the quales of two places: a relation that
-survives renaming the quales of each place separately holds always or never. -/
-theorem nothing_across {p q : W.Place} (R : W.Quale p → W.Quale q → Prop)
+/-- Nothing given relates the quales of two places: a relation that survives renaming the
+quales of each place separately holds always or never. -/
+theorem nothing_across {W : World} {p q : W.Place} (R : W.Quale p → W.Quale q → Prop)
     (h : ∀ (f : W.Quale p ≃ W.Quale p) (g : W.Quale q ≃ W.Quale q) a b, R (f a) (g b) ↔ R a b)
-    (a a' : W.Quale p) (b b' : W.Quale q) : R a b ↔ R a' b' :=
-  Interface.nothing_across R h a a' b b'
+    (a a' : W.Quale p) (b b' : W.Quale q) : R a b ↔ R a' b' := by
+  haveI := W.same p; haveI := W.same q
+  simpa using (h (Equiv.swap a a') (Equiv.swap b b') a b).symm
 
 /-! ## 2. Uniting -/
 
@@ -68,45 +53,12 @@ abbrev World.Built (W : World) := Thing W.Showing
 
 variable {Q : Type}
 
-/-- `t` holds the quale `q` somewhere in it. -/
-inductive Holds (q : Q) : Thing Q → Prop
-  | shows : Holds q (shows q)
-  | first {a b} : Holds q a → Holds q (unite a b)
-  | second {a b} : Holds q b → Holds q (unite a b)
-
-/-- Built things depend on showings: there is none with nothing showing in it. -/
-theorem rests_on_showing : ∀ t : Thing Q, ∃ q, Holds q t
-  | .shows q => ⟨q, .shows⟩
-  | .unite a _ => let ⟨q, h⟩ := rests_on_showing a; ⟨q, Holds.first h⟩
-
-/-- Each part can be had back from its own place, whatever the parts are. -/
-theorem parts_kept {a b c d : Thing Q} : unite a b = unite c d ↔ a = c ∧ b = d := by
-  constructor
-  · intro h; injection h with h1 h2; exact ⟨h1, h2⟩
-  · rintro ⟨rfl, rfl⟩; rfl
-
-/-- One quale in two places is two showings, not one ... -/
+/-- One quale in two places is not one quale. -/
 theorem two_not_one (a : Thing Q) : unite a a ≠ a := by
   intro h
   induction a with
   | shows q => cases h
   | unite a b ih _ => injection h with h1 h2; rw [← h1.symm.trans h2] at h1; exact ih h1
-
-/-- ... and exchanging the places shows no difference exactly when the parts are alike. -/
-theorem no_which {a b : Thing Q} : unite b a = unite a b ↔ a = b := by
-  rw [parts_kept]; exact ⟨fun h => h.2, fun h => ⟨h.symm, h⟩⟩
-
-/-- Any finite number of things in a row, two at a time. -/
-def row (stop : Q) : List (Thing Q) → Thing Q
-  | [] => shows stop
-  | a :: l => unite a (row stop l)
-theorem row_injective (stop : Q) : ∀ l l', row stop l = row stop l' → l = l'
-  | [], [], _ => rfl
-  | [], _ :: _, h => by cases h
-  | _ :: _, [], h => by cases h
-  | a :: l, b :: l', h => by
-    obtain ⟨h1, h2⟩ := parts_kept.1 (show unite a (row stop l) = unite b (row stop l') from h)
-    rw [h1, row_injective stop l l' h2]
 
 /-- Uniting is not already contained in showing: with finitely many quales, two or more,
 no way of answering two quales with one keeps both. -/
@@ -190,12 +142,8 @@ theorem held_matters (dots : Thing Q) : ∃ (p : Rule X) (held held' v v' : Thin
       SelfDescription.r_right SelfDescription.r_whole
 end
 
-#print axioms no_circle
 #print axioms nothing_across
-#print axioms rests_on_showing
 #print axioms two_not_one
-#print axioms no_which
-#print axioms row_injective
 #print axioms uniting_needed
 #print axioms reads
 #print axioms reads_itself
