@@ -132,6 +132,30 @@ can be had, by calling, from data and some finite list. So a handful of forms is
 interpreter need not be assumed. This is true of many languages, not of Lisp alone. It does not
 say why Lisp does it so briefly.
 
+## What it pays
+
+Reading itself has a price: some programs give no answer.
+
+Suppose a program `U` reads all the others: given the text of one, and an input, it gives the answer
+that one gives. Now write a program that takes a text, asks `U` what that text does when given
+itself, and answers something else. Give it its own text. If it answered anything, `U` would have to say
+the same, and it says otherwise. So it does not answer. If instead every program in some
+language answers, then that language has no such `U`, or lacks this one program made from it.
+
+In our language "gives no answer" can mean two things, going wrong or running for ever. For our own
+interpreter we can say which: this program does not go wrong. It runs for ever.
+
+Two more things follow in the same way.
+
+- No program can say, of every program and input, whether an answer will come.
+- There is a definite rule, one answer for every piece of data, that no program follows. So
+  functions as Lisp has them are not all the functions there could be. A program must be
+  finished being written, and there are more rules than texts.
+
+This is Turing's (1936), by Cantor's argument, and nothing in it is special to Lisp: it holds for
+nearly every programming language. Typed languages can escape by refusing to let that one program be
+written.
+
 ## What is taken for granted
 
 The stranger must still bring:
@@ -196,6 +220,8 @@ Most of the ideas, and we know of no single part here that is surely new.
   the abstract.
 - Calling two things the same when no program can tell them apart is standard since Morris (1968).
 - Tree calculus is Barry Jay's.
+- That reading itself costs programs without answers, and that some rules have no program, is
+  Turing's (1936).
 - What a language needs to read itself is close to a theorem of Faber and van Oosten (2014), who have
   numbers where we have data in pairs.
 
@@ -220,6 +246,9 @@ meaning on any machine that shares the rules, and all of it checked by a proof a
 | The long one is right on every machine, and settles the language | `interp_anyhow`, `settles`, `settles_applies` | `Small/Settled.lean` |
 | The long one reads itself, to any height | `Settled.tower_correct` | `Small/Settled.lean` |
 | The short interpreter is right about functions too | `interp_alike`, `tower_alike` | `Small/Values.lean` |
+| A reader's own contrary program gives no answer | `price`, `all_answer` | `Small/Price.lean` |
+| For our interpreter it runs for ever, and does not go wrong | `reader_reads`, `turned_endless` | `Small/Price.lean` |
+| No program says whether an answer will come; a rule no program follows | `no_deciding`, `missing` | `Small/Price.lean` |
 | Text to value, and not back; text is the most general way | `read_text`, `no_writing`, `most_general` | `Small/Values.lean` |
 | The ten-form Lisp has the same pairing | the same names | `Lisp/Values.lean` |
 | A language reads itself exactly when it has finitely many beginnings | `self_reading` | `Features/Basic.lean` |

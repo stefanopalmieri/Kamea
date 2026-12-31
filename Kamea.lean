@@ -21,6 +21,7 @@ import Kamea.Small.Needed
 import Kamea.Small.FromLisp
 import Kamea.Small.Settled
 import Kamea.Small.Values
+import Kamea.Small.Price
 import Kamea.Lisp.Values
 
 -- Which languages can read themselves

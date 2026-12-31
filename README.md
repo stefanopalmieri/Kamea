@@ -23,6 +23,8 @@ three forms for data.
 - It interprets itself from its own text, to any height.
 - Two programs that always do the same can be exchanged anywhere.
 - An interpreter written in it uses every form, except perhaps `nil`.
+- Reading itself has a price: some programs must give no answer. That is Turing's, proved here for
+  this language, with one made from its own interpreter that runs for ever.
 - It has two interpreters. The short one goes along with the machine below: on one that puts
   arguments off, it describes another language. The longer one says what is left unsaid, and is
   right on any machine that shares the rules, whatever that puts off, in whatever order, and

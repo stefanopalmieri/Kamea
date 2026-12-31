@@ -350,6 +350,29 @@ interpreter gives for an error is the same error, with something like at fault. 
 | What gives data on the function that never answers gives the same on every function and every atom, but not on pairs | `Lisp.Values.all_the_same` |
 | So no program answers whether a thing is a function; from outside it can be seen, by an error | `no_function_test`, `seen_outside` |
 
+### What reading itself costs
+
+`Small/Price.lean` has the classical diagonal argument (Cantor, Turing) for the six forms. A program
+here takes one input. It gives no answer if it goes wrong or runs for ever, and the file says what
+each means: going wrong is an unbound variable, a call of what is not a function, or a `split` of
+one, in any part and in whatever order the parts are taken.
+
+| Statement | Name |
+|---|---|
+| Whatever reads a set of programs, the program that asks it about itself and says otherwise gives no answer, if it is in the set | `price` |
+| So if every program of a set answers, and the set has that program for each reader in it, none in it reads them all | `all_answer` |
+| An example: the programs without `lambda` and calls all answer, and none of them reads them all | `without_functions` |
+| The short interpreter reads every program with an input | `reader_reads` |
+| It goes wrong only on programs that do | `wrong_back` |
+| Turned on itself, it does not go wrong and gives no answer | `turned_endless` |
+| A program like that waits on a call that is like that again, without end | `endless_goes_on` |
+| No program says, of every program and input, whether an answer comes | `no_deciding` |
+| One definite answer for each data, and no program gives them all | `missing` |
+
+`missing` names what `functions_not_full` in `Interface/Sides.lean` only shows to exist. Typed
+languages that answer always and still have interpreters of a kind (Brown and Palsberg, 2016)
+leave out the program `price` needs, or mean something weaker by reading.
+
 ### Which languages can read themselves
 
 `Features/` asks what it takes, of any language and not only these. A language there is what its
