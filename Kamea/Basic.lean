@@ -1,25 +1,13 @@
-import Mathlib.Tactic.Common
+/-! # The six forms, and the short interpreter
+Lambda calculus is variables, `lambda` and application. Three forms are added, for data: `nil`,
+`cons`, and `split`, which looks at data once: is it nil, or a pair, and if so what are its
+parts? A program that goes wrong gives nothing, like one that runs for ever.
 
-/-! # How small, with equals for equals?
-Lambda calculus is variables, `lambda` and application. All its answers are functions, and a
-function can only be called, so it has nothing to show (`nothing_to_show`). Here three forms
-are added, for data: `nil`, `cons`, and `split`, which looks at data once: is it nil, or a
-pair, and if so what are its parts? Six forms in all.
-
-* `self_interprets`, `tower_correct`: it interprets itself from its own text, to any height.
-* `car_is`, `cdr_is`, `pairp_is`: `car`, `cdr` and `pair?` are uses of `split`.
-
-In `Kamea/Small/Needed.lean`:
-* `equals_for_equals`, `functions_alike`: what behaves the same can be exchanged.
-* `no_quoting`: so no program can turn a function into its text. Text must be given as text.
-* `five_needed`: an interpreter written in it uses every form but perhaps `nil`; and without
-  `nil` no program by itself gives any data at all (`nothing_to_show`).
-
-There are no errors here: a program that goes wrong gives nothing, like one that runs for
-ever. -/
+* `Ev`: the language.
+* `rep`: a program as data. `Small.self`: an interpreter, short because it leaves calls to the machine.
+* `self_interprets`: read by it, every closed program gives the same data. -/
 set_option linter.unusedVariables false
 set_option linter.unusedSimpArgs false
-set_option linter.unnecessarySeqFocus false
 namespace Kamea.Small
 
 inductive Data | nil | pair (x y : Data)
@@ -161,7 +149,6 @@ def self : Prog := .lam (.lam (.lam body))
 /-- `E` put to work on `p`. -/
 def run (E p : Prog) : Prog := .app (.app E (text (rep p))) .nil
 def interp (p : Prog) : Prog := run (.app self self) p
-def tower : Nat → Prog → Prog | 0, p => p | n+1, p => interp (tower n p)
 
 def selfV : Val := .fn (.lam (.lam body)) .nil
 def at3 (u d : Val) : Env := .cons u (.cons d (.cons selfV .nil))
@@ -184,32 +171,48 @@ theorem call_eq {n : Nat} {ρ : Env} {s p e : Prog} {d u o : Val} (hs : ∀ o, h
     · exact fun h => ⟨_, _, ⟨_, _, ⟨_, _, ⟨rfl, rfl⟩, rfl⟩, rfl⟩, h⟩
 section
 variable {n : Nat} {a b c u v w o x y : Val}
-macro "sm" : tactic => `(tactic| simp [X, HE, body, he, at3, Env.get, tag, Data.toVal])
-macro "lk" : tactic => `(tactic| (intro o; simp [he, at3, Env.get, eq_comm]))
-theorem x_nil : X (n+1) .nil u o ↔ o = .nil := by sm
-theorem x_here : X (n+1) (.pair .nil .nil) (.pair v w) o ↔ o = v := by sm; try exact eq_comm
-theorem x_out : X (n+1) (.pair .nil (.pair a b)) (.pair v w) o ↔ X n (.pair a b) w o := by
-  sm; exact call_eq (by lk) (by lk) (by lk)
-theorem x_lam : X (n+1) (.pair (tag 1).toVal b) u o ↔ o = fnV b u := by sm; try rfl
+theorem s_nil {ap : Env → Prog → Val → Prop} {ρ : Env} {i A B} (h : ρ.get i = some .nil) :
+    he ap ρ (.split (.var i) A B) o ↔ he ap ρ A o := by
+  simp only [he, h]
+  exact ⟨fun k => k.elim (·.2) (fun ⟨_, _, e, _⟩ => by cases e), fun k => .inl ⟨trivial, k⟩⟩
+theorem s_pair {ap : Env → Prog → Val → Prop} {ρ : Env} {i A B} (h : ρ.get i = some (.pair x y)) :
+    he ap ρ (.split (.var i) A B) o ↔ he ap (.cons y (.cons x ρ)) B o := by
+  simp only [he, h]
+  exact ⟨fun k => k.elim (fun k => by cases k.1) (fun ⟨_, _, e, k⟩ => by cases e; exact k), fun k => .inr ⟨_, _, rfl, k⟩⟩
+theorem s_var {ap : Env → Prog → Val → Prop} {ρ : Env} {i} (h : ρ.get i = some v) (o : Val) : he ap ρ (.var i) o ↔ o = v := by
+  simp only [he, h, Option.some.injEq]; exact eq_comm
+theorem x_nil : X (n+1) .nil u o ↔ o = .nil := s_nil rfl
+theorem x_here : X (n+1) (.pair .nil .nil) (.pair v w) o ↔ o = v :=
+  (s_pair rfl).trans ((s_nil rfl).trans ((s_nil rfl).trans ((s_pair rfl).trans (s_var rfl _))))
+theorem x_out : X (n+1) (.pair .nil (.pair a b)) (.pair v w) o ↔ X n (.pair a b) w o :=
+  (s_pair rfl).trans ((s_nil rfl).trans ((s_pair rfl).trans ((s_pair rfl).trans (call_eq (s_var rfl) (s_var rfl) (s_var rfl)))))
+theorem x_lam : X (n+1) (.pair (tag 1).toVal b) u o ↔ o = fnV b u :=
+  (s_pair rfl).trans ((s_pair rfl).trans ((s_nil rfl).trans Iff.rfl))
 theorem x_app : X (n+1) (.pair (tag 2).toVal (.pair a b)) u o ↔
     ∃ g σ, X n a u (.fn g σ) ∧ ∃ w, X n b u w ∧ HE n (.cons w σ) g o := by
-  sm
-  refine exists_congr fun g => exists_congr fun σ => and_congr (call_eq (by lk) (by lk) (by lk)) ?_
-  exact exists_congr fun w => and_congr (call_eq (by lk) (by lk) (by lk)) Iff.rfl
+  refine (s_pair rfl).trans ((s_pair rfl).trans ((s_pair rfl).trans ((s_nil rfl).trans ((s_pair rfl).trans ?_))))
+  refine exists_congr fun g => exists_congr fun σ => and_congr (call_eq (s_var rfl) (s_var rfl) (s_var rfl)) ?_
+  exact exists_congr fun w => and_congr (call_eq (s_var rfl) (s_var rfl) (s_var rfl)) Iff.rfl
 theorem x_cons : X (n+1) (.pair (tag 3).toVal (.pair a b)) u o ↔
     ∃ x y, X n a u x ∧ X n b u y ∧ o = .pair x y := by
-  sm
-  exact exists_congr fun x => and_congr (call_eq (by lk) (by lk) (by lk))
-    (exists_congr fun y => and_congr (call_eq (by lk) (by lk) (by lk)) Iff.rfl)
+  refine (s_pair rfl).trans ((s_pair rfl).trans ((s_pair rfl).trans ((s_pair rfl).trans ((s_nil rfl).trans ((s_pair rfl).trans ?_)))))
+  exact exists_congr fun x => exists_congr fun y => and_congr (call_eq (s_var rfl) (s_var rfl) (s_var rfl))
+    (and_congr (call_eq (s_var rfl) (s_var rfl) (s_var rfl)) Iff.rfl)
 theorem x_split : X (n+1) (.pair (tag 4).toVal (.pair c (.pair a b))) u o ↔
     (X n c u .nil ∧ X n a u o) ∨ ∃ x y, X n c u (.pair x y) ∧ X n b (.pair y (.pair x u)) o := by
-  sm
-  refine or_congr (and_congr (call_eq (by lk) (by lk) (by lk)) (call_eq (by lk) (by lk) (by lk))) ?_
-  exact exists_congr fun x => exists_congr fun y => and_congr (call_eq (by lk) (by lk) (by lk))
-    (call_eq (by lk) (by lk) (by lk))
+  refine (s_pair rfl).trans ((s_pair rfl).trans ((s_pair rfl).trans ((s_pair rfl).trans ((s_pair rfl).trans ((s_pair rfl).trans ((s_pair rfl).trans ?_))))))
+  refine or_congr (and_congr (call_eq (s_var rfl) (s_var rfl) (s_var rfl)) (call_eq (s_var rfl) (s_var rfl) (s_var rfl))) ?_
+  exact exists_congr fun x => exists_congr fun y => and_congr (call_eq (s_var rfl) (s_var rfl) (s_var rfl))
+    (call_eq (s_var rfl) (s_var rfl) (fun o => by
+      simp only [he, Env.get, Option.some.injEq]
+      exact ⟨fun ⟨_, _, a, ⟨_, _, b, c, d⟩, e⟩ => by cases a; cases b; cases c; cases d; exact e,
+        fun e => ⟨_, _, rfl, ⟨_, _, rfl, rfl, rfl⟩, e⟩⟩))
 /-- Calling what stands for a function is interpreting its body. -/
 theorem x_fn {b u : Val} {g σ} (e : fnV b u = .fn g σ) : HE (n+1) (.cons w σ) g o ↔ X n b (.pair w u) o := by
-  cases e; exact call_eq (by lk) (by lk) (by lk)
+  cases e
+  exact call_eq (s_var rfl) (s_var rfl) (fun o => by
+    simp only [he, Env.get, Option.some.injEq]
+    exact ⟨fun ⟨_, _, a, b, e⟩ => by cases a; cases b; exact e, fun e => ⟨_, _, rfl, rfl, e⟩⟩)
 end
 
 /-! ## It is right -/
@@ -351,43 +354,6 @@ theorem self_interprets : Interprets (.app self self) := by
   · intro h; obtain ⟨n, r, a, b⟩ := complete h .nil .nil hc; rw [b.data_l] at a; exact ⟨n, a⟩
 theorem interp_closed (p : Prog) : closedAt 0 (interp p) :=
   ⟨⟨by simp [self, body, lamB, call, closedAt], text_closed _ _⟩, trivial⟩
-/-- **And so to any height.** -/
-theorem tower_correct {p : Prog} (hc : closedAt 0 p) (d : Data) :
-    ∀ n, Ev .nil (tower n p) d.toVal ↔ Ev .nil p d.toVal
-  | 0 => Iff.rfl
-  | n+1 => (self_interprets _ d (by cases n with | zero => exact hc | succ n => exact interp_closed _)).trans
-      (tower_correct hc d n)
-
-/-! ## `car`, `cdr` and `pair?` -/
-/-- Gives nothing. -/
-def stuck : Prog := .app .nil .nil
-theorem stuck_is {ρ r} : ¬ Ev ρ stuck r := by intro h; cases h with | app a _ _ => cases a
-def car (p : Prog) : Prog := .split p stuck (.var 1)
-def cdr (p : Prog) : Prog := .split p stuck (.var 0)
-/-- True is the pair of nil and nil, false is nil. -/
-def pairp (p : Prog) : Prog := .split p .nil (.cons .nil .nil)
-theorem car_is {ρ p r} : Ev ρ (car p) r ↔ ∃ y, Ev ρ p (.pair r y) := by
-  constructor
-  · intro h; cases h with
-    | none _ b => exact (stuck_is b).elim
-    | some a b => cases b with | var e => cases e; exact ⟨_, a⟩
-  · rintro ⟨y, h⟩; exact .some h (.var rfl)
-theorem cdr_is {ρ p r} : Ev ρ (cdr p) r ↔ ∃ x, Ev ρ p (.pair x r) := by
-  constructor
-  · intro h; cases h with
-    | none _ b => exact (stuck_is b).elim
-    | some a b => cases b with | var e => cases e; exact ⟨_, a⟩
-  · rintro ⟨y, h⟩; exact .some h (.var rfl)
-theorem pairp_is {ρ p r} : Ev ρ (pairp p) r ↔
-    (Ev ρ p .nil ∧ r = .nil) ∨ (∃ x y, Ev ρ p (.pair x y)) ∧ r = .pair .nil .nil := by
-  constructor
-  · intro h; cases h with
-    | none a b => cases b; exact .inl ⟨a, rfl⟩
-    | some a b => cases b with | cons c d => cases c; cases d; exact .inr ⟨⟨_, _, a⟩, rfl⟩
-  · rintro (⟨a, rfl⟩ | ⟨⟨x, y, a⟩, rfl⟩)
-    · exact .none a .nil
-    · exact .some a (.cons .nil .nil)
 
 #print axioms self_interprets
-#print axioms tower_correct
 end Kamea.Small

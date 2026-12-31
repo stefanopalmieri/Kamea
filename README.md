@@ -1,117 +1,123 @@
 # Kamea
 
-A very small Lisp that can run itself, with the proofs that it does so correctly.
+When does an interpreter, written in its own language, say which language that is?
 
 <p align="center">
   <img src="melencolia.png" width="250" alt="Albrecht Dürer, Melencolia I (1514)" />
 </p>
 <p align="center"><sub>In loving memory of Boba</sub></p>
 
-The question behind it is what a language needs in order to describe itself. The test is a
-tower: an interpreter for the language, written in the language, running itself, running
-itself, to any height. If the program at the top still gives the right answer, the design is
-sound. Here that is proved in Lean 4 rather than tried.
+Suppose you have an interpreter for a small Lisp, written in that same Lisp, and a machine that can run
+its text. You test it: every program gives the same on the machine as when the interpreter reads
+it. Do you now know that the machine's language is the one the interpreter was written for?
 
-To read about the language first, without any Lean: [`SIX-FORMS.md`](SIX-FORMS.md).
+In general no. Reynolds noted that such an interpreter "is not really a definition, since it is
+trivial when the defining language is understood, and otherwise it is ambiguous". Here are two interpreters for one
+language, and a proof in Lean 4 of what each does.
 
-## What is here
+- **The short one passes that test on two machines with different languages.** One works out
+  arguments before a call, the other puts them off. So passing says nothing of which you have.
+- **The long one passes it only on machines whose language is the right one.** It holds for every machine
+  that shares the basic rules, whatever that puts off, in whatever order it works, and whatever it
+  does when a program goes wrong.
 
-**The six forms.** Variables, `lambda`, application, `nil`, `cons`, and `split`, which asks
-whether data is empty or a pair and hands over the two parts. That is lambda calculus and
-three forms for data.
+## The language
 
-- It interprets itself from its own text, to any height.
-- Two programs that always do the same can be exchanged anywhere.
-- An interpreter written in it uses every form, except perhaps `nil`.
-- It has two interpreters. The short one goes along with the machine below: on one that puts
-  arguments off, it describes another language. The longer one says what is left unsaid, and is
-  right on any machine that shares the rules, whatever that puts off, in whatever order, and
-  whatever it does when a program goes wrong. If it is also right about that machine, the
-  machine's language is the six forms.
+Six forms: lambda calculus, and three forms for data.
 
-**The Lisp of ten forms**, in the manner of McCarthy's of 1960: `quote`, variables, `lambda`,
-application, `if`, `car`, `cdr`, `pair?`, `cons` and `eq?`. It has named atoms, and says what
-went wrong when something does.
+| Form | Written | What it does |
+|---|---|---|
+| variable | `x` | what `x` stands for |
+| function | `(lambda (x) body)` | makes a function, which remembers the variables around it |
+| call | `(f a)` | works out `f` and `a`, then runs the function on the argument |
+| nothing | `nil` | the empty data |
+| pair | `(cons a b)` | makes a pair |
+| look | `(split d n (x y) p)` | if `d` is nil, does `n`; if it is a pair, names its parts `x` and `y` and does `p` |
 
-- It has its own tower, also proved to any height.
-- Every interpreter for it, written in it, uses all ten forms.
-- One of its interpreters settles what is usually left to the machine underneath: the order
-  of evaluation, how `if` works, and what happens in the cases a definition leaves open. If
-  it is right about the machine it runs on, and that machine shares the core rules, then the
-  machine's language is this one.
-- Every program of it translates into the six forms with the same answers and the same errors.
+A program goes wrong if it calls what is not a function, splits a function, or uses a variable nobody
+bound. Then nothing comes of it, as nothing comes of a program that runs for ever. A program is
+written as data by numbering the forms.
 
-**Sending.** The six forms again, in a language where nothing returns: a function is a `split`
-closed up, and one can only send to it. This is continuation-passing style, long known. Its
-`split` also has a branch for something closed: one learns that it is a function, not how it
-is written.
+## The two interpreters
 
-- It interprets itself, to any height, whatever the program does: answer, go wrong, or never end.
-- The six forms translate into it with the same answers.
-- There is no order of evaluation left to choose, and the interpreter looks before it sends. So
-  it never comes to a case the rules leave open, whatever program it is given; where the program
-  does, it says `wrong`.
-- So it is right about every program, on any machine that shares the rules. If it is also
-  right about that machine, the machine's language is this one, bad programs included.
+**Short**, 629 pairs of data as text. It reads a call by making a call, and so leaves to the machine when
+an argument is worked out and what comes of a program that goes wrong.
 
-**Three places.** Sending again, without variables. Whatever runs has three places, *kept*,
-*left* and *right*, and what is closed says what it keeps. There is no scope.
+**Long**, 2,426 pairs. It passes on what is to be done with an answer, instead of waiting for it. It
+works out every argument before the call, sees that a thing is a function before calling it, and
+goes on for ever where a program goes wrong. It needs the machine to do none of this: whatever it
+hands over is already worked out.
 
-- It has its tower, and its interpreter settles as much, with less to share: no variables, so
-  none can be unbound, and the rules leave one case open, when something is sent to data.
-- Every program with variables translates into it: the same answers, wrong and endless alike.
+This program tells the two machines apart: `((lambda (x) nil) loop)`, where `loop` never ends. A machine
+that puts arguments off gives nil. The short interpreter, on that machine, gives nil as well. The
+long one never ends there either, as the language says.
 
-**What the six forms promise.** The languages below give the same answers, but not the same
-equalities. In the six forms no program can tell which of two functions was called first, or
-whether one was called once or twice. Translated, what is around them can tell: a function is
-handed whatever waits for its answer, and need not give it back.
+## What is proved
 
-**Which languages can read themselves.** Take any language whose programs can be put together from
-calls, and which has data in pairs. One of its programs can read all the others exactly when
-everything in it can be had, by calling, from data and a finite list of beginnings. Both Lisps
-are cases of this, and so is tree calculus.
+| Statement | Theorem | File |
+|---|---|---|
+| Read by the short interpreter, a closed program gives the same data | `self_interprets` | `Basic.lean` |
+| The long one never needs anything put off or worked out for it, and never goes wrong | `never_silent` | `Settled.lean` |
+| So it is right about every program on every machine: the same data, and an end only if there is one | `interp_anyhow` | `Settled.lean` |
+| **If every closed program does the same on a machine directly and read by the long one, the machine's language is the six forms** | `long_settles` | `Lazy.lean` |
+| There is such a machine | `settles_applies` | `Settled.lean` |
+| The long one interprets itself, to any height | `tower_correct` | `Settled.lean` |
+| On a machine that puts everything off, the short one agrees with the machine about every closed program | `short_agrees` | `Lazy.lean` |
+| And on one that puts nothing off | `short_agrees_eager` | `Lazy.lean` |
+| The two machines have different languages | `not_the_same` | `Lazy.lean` |
+| **So the same test with the short one does not settle the language** | `short_does_not_settle` | `Lazy.lean` |
 
-**The interface.** A companion, not a foundation: a few assumptions about any system (things show, and
-things can be put together), what cannot be opened from a given place, and what it is for a thing to
-be given only through its sides. The interpreter of the ten-form Lisp is written on it. The six forms
-do not rest on it: they start from lambda calculus.
+There is no `sorry`, and no axiom but two of Lean's usual three (`propext`, `Quot.sound`).
 
-The statements, each with the name of its theorem, and what is assumed or not shown, are in
-[`Kamea/README.md`](Kamea/README.md).
+## What is assumed
 
-## Layout
+A machine, here, is not anything at all. It shares with the language:
 
-| | |
-|---|---|
-| `Kamea/Interface/` | The assumptions, a system that reads its own description, and things given through their sides |
-| `Kamea/Lisp/` | The ten-form Lisp, its interpreters, and what they settle |
-| `Kamea/Small/` | The six forms, and the Lisp translated into them (`FromLisp.lean`) |
-| `Kamea/Features/` | What a language needs to read itself |
-| `Kamea/Ask/` | Sending, its interpreter and what that settles, and the six forms translated into it |
-| `Kamea/Three/` | Sending without variables, and the translation that removes them |
-| `Kamea/Returns.lean` | What is lost when the six forms are translated |
-| `Kamea/Trees.lean` | Tree calculus, for comparison |
-| `Kamea/Closed.lean` | From where a function can be opened, and from where not |
-| `Kamea/KernelRfl.lean` | A tactic used by the proofs |
+1. how the text is read as a program: which number is which form;
+2. how a variable finds what it stands for: where the function was written, not where it is called;
+3. what each form does when all goes well.
+
+It may differ in what it puts off, each time as it likes, and in what it does when a program goes wrong. The
+rules say nothing of the order in which the parts of a program are worked out. "Its language is the six forms" means that every
+program gives the same data, and comes to an end, just when the six forms say so. That nothing
+comes of a program that goes wrong is a choice made in the language, not a discovery.
+
+So the interpreter does not define the language from nothing. It settles what the shared rules leave
+open. Once `interp_anyhow` is proved, `long_settles` takes one line: the work is in the first.
+
+## What is not ours
+
+- An interpreter for Lisp in Lisp is McCarthy's (1960).
+- That an interpreter takes its order of evaluation from the language below, and how to prevent it by
+  passing on what waits for the answer, is Reynolds's (*Definitional Interpreters for Higher-Order
+  Programming Languages*, 1972). The words quoted above are from *Definitional Interpreters
+  Revisited* (1998).
+- That programs so written come to the same whether arguments are put off or not is
+  Plotkin's (*Call-by-name, call-by-value and the λ-calculus*, 1975).
+
+What we have not found elsewhere, after looking but not exhaustively, is the statement `long_settles`, that an
+interpreter in its own language, agreeing with the machine it runs on about every program, can settle
+which language the machine has; and its contrast with `short_does_not_settle`, proved for one language and
+checked by machine. If you know of either, please open an issue.
 
 ## Building
 
 ```bash
-lake exe cache get   # the compiled mathematics library
 lake build
 ```
 
-Lean 4.28.0 and Mathlib v4.28.0. There is no `sorry`, and no axiom beyond Lean's usual three.
-
-There is no program to run yet: no reader, no prompt, no compiler.
+Lean 4.28.0 and nothing else. It takes a few seconds. There is no program to run: the language exists as
+definitions and proofs.
 
 ## Before this
 
+- Commit `435208c`, on the branch `everything`, has much more: a Lisp of ten forms after
+  McCarthy's, translations, tree calculus, what a language needs to read itself, and an account of
+  things given through their sides.
 - The first Kamea, a Lisp in a table of sixteen elements, is at the tag
   [`pre-trim-2026-07`](https://github.com/stefanopalmieri/Kamea/tree/pre-trim-2026-07).
 - [finite-magma-independence](https://github.com/stefanopalmieri/finite-magma-independence)
-  is the work in between, on finite tables. The files here began in its `Interface/` folder,
-  at commit `34d1de1`.
+  is the work in between, on finite tables.
 
 ## License
 

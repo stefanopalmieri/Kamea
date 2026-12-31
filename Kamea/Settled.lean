@@ -1,9 +1,9 @@
-import Kamea.Small.Basic
+import Kamea.Basic
 
 /-! # An interpreter that states its own rules
-The interpreter of `Kamea/Small/Basic.lean` is short because it hands the work down: a call is
+The interpreter of `Kamea/Basic.lean` is short because it hands the work down: a call is
 a call of the machine below, an argument is worked out when that machine works arguments out.
-So on another machine it describes another language (`old_goes_along`).
+So it goes along with whatever machine it runs on (`Kamea/Lazy.lean`).
 
 The one here states what the six forms leave to be understood: an argument is worked out before
 the call; what is called is seen to be a function first; and where a program goes wrong nothing
@@ -64,7 +64,7 @@ theorem To.trans {c ρ c' ρ' c'' ρ''} (h : To c ρ c' ρ') (k : To c' ρ' c'' 
 theorem To.ends {c ρ c' ρ' o n} (t : To c ρ c' ρ') (h : go n c ρ = o) (k : Ended o) : ∃ m, m < n ∧ go m c' ρ' = o := by
   obtain ⟨j, t⟩ := t
   have : j+1 ≤ n := by
-    by_contra q
+    refine Decidable.byContradiction fun q => ?_
     have := go_stop (m := j+1-n) h k
     rw [Nat.add_sub_of_le (by omega), t] at this
     exact k _ _ this.symm
@@ -707,7 +707,10 @@ theorem runs_does : ∀ (n : Nat) {j w}, runs n j = some w → Does lazy j w
     | fn => cases h; exact .ffn
   | n+1, .ev ρ p, w, h => by
     cases p with
-    | var i => simp only [runs] at h; split at h <;> [exact .var (by assumption) (runs_does n h); cases h]
+    | var i =>
+      simp only [runs] at h; split at h
+      · exact .var (by assumption) (runs_does n h)
+      · cases h
     | lam => cases h; exact .lam
     | nil => cases h; exact .nil
     | cons => cases h; exact .cons (.off trivial) (.off trivial)
@@ -742,6 +745,7 @@ theorem old_goes_along : Gives lazy careless .nil ∧ Gives lazy (Small.interp c
 
 def size : Data → Nat | .nil => 0 | .pair x y => size x + size y + 1
 theorem E_size : size (rep E) = 2426 := by decide +kernel
+theorem short_size : size (rep Small.self) = 629 := by decide +kernel
 
 #print axioms never_silent
 #print axioms interp_anyhow
