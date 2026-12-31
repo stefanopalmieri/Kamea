@@ -5,6 +5,7 @@ import Kamea.Interface.SelfDescription
 import Kamea.Interface.Forced
 import Kamea.Interface.Unordered
 import Kamea.Interface.Base
+import Kamea.Interface.Here
 
 -- The Lisp of ten forms, its interpreters, and what they settle
 import Kamea.Lisp.Basic
@@ -24,3 +25,6 @@ import Kamea.Small.FromLisp
 
 -- Tree calculus, for comparison
 import Kamea.Trees
+
+-- Which of them close a function to its own programs
+import Kamea.Closed

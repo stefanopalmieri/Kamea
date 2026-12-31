@@ -60,6 +60,32 @@ In the other files: which abilities a reader must have (`Interface/Forced.lean`)
 questions without order (`Interface/Unordered.lean`). `Interface/Places.lean` and `Interface/Comparator.lean` are earlier
 drafts; `Interface/Base.lean` uses one result from the first.
 
+## What cannot be opened from here
+
+A *view* is what can be done from some place, and what comes of it. Two things are alike from
+there when nothing that can be done there tells them apart, and a view hides whatever two such
+things may still differ in. The definition is the usual one of observing, not a new idea; what
+is ours is what it says of the systems here. `Interface/Here.lean` has the general part and
+`Closed.lean` the languages.
+
+| Statement | Name |
+|---|---|
+| What is hidden is exactly what cannot be had from what shows | `hidden_iff` |
+| Built things show from a place as the quales of one place, nothing further hidden behind them | `face_gives`, `face_open`, `face_least` |
+| An average hides its samples from whatever has only the average; the sensor hides nothing | `heater_closed`, `sensor_open` |
+| The self-describing system hides nothing from its own rules | `system_open` |
+| From inside the Lisp, and the six forms, how a function is written is hidden | `lisp_closed`, `forms_closed` |
+| The same two functions are told apart one level down | `open_below` |
+| In tree calculus nothing is hidden from a program, though it would be from a mere caller | `trees_open`, `trees_called` |
+| No program of the Lisp, or of the six forms, can ask whether two functions are the same from there | `no_comparing` |
+| Averages can be compared, and so can data | `heater_compares`, `data_compared` |
+
+So closed is not a kind of thing but a matter of where one stands. The base allows such places
+and does not call for them: its own system is open, as tree calculus is. That functions are
+closed in the Lisp is a choice, made by leaving out a form that opens them. And a function is
+not had quite as a quale is: quales at one place are the same or different, and that can be
+asked of averages and of data, but never by a program of its functions.
+
 ## A Lisp on this base
 
 `Lisp/Basic.lean` is a small Lisp in the manner of McCarthy's of 1960, with its interpreter

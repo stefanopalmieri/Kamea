@@ -34,8 +34,8 @@ went wrong when something does.
   machine's language is this one.
 - Every program of it translates into the six forms with the same answers and the same errors.
 
-**The interface.** The few assumptions all of this stands on: things show, and things can be
-put together.
+**The interface.** A few assumptions about any system: things show, and things can be put
+together. The Lisp is built on them. The six forms are not yet: they start from lambda calculus.
 
 The statements, each with the name of its theorem, and what is assumed or not shown, are in
 [`Kamea/README.md`](Kamea/README.md).
@@ -48,6 +48,7 @@ The statements, each with the name of its theorem, and what is assumed or not sh
 | `Kamea/Lisp/` | The ten-form Lisp, its interpreters, and what they settle |
 | `Kamea/Small/` | The six forms, and the Lisp translated into them (`FromLisp.lean`) |
 | `Kamea/Trees.lean` | Tree calculus, for comparison |
+| `Kamea/Closed.lean` | From where a function can be opened, and from where not |
 | `Kamea/KernelRfl.lean` | A tactic used by the proofs |
 
 ## Building
