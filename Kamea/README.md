@@ -285,6 +285,29 @@ program in any order; and where a program goes wrong it may do anything.
 It is 2,426 pairs (`E_size`) against 629. That nothing comes of a program that goes wrong is our
 choice; that the interpreter carries it to any machine is what is shown.
 
+### Text and values
+
+The theorems on the interpreter in `Small/Basic.lean` are about programs that give data.
+`Small/Values.lean` has the rest: a program may give a function, and what the short interpreter
+gives in its place is a function no program can tell from it. That makes two worlds with a passage
+between them: programs as text, and values, where those no program can tell apart count as one.
+
+| Statement | Name |
+|---|---|
+| What the interpreter gives, no program can tell from what the program gives; to any height | `interp_alike`, `tower_alike` |
+| Like functions called on like values give like values | `app_alike` |
+| Values have `K` and `S`, so they are a partial combinatory algebra | `has_k`, `has_s` |
+| From any text of a value, a program gives the value | `read_text`, `read_only` |
+| No program gives, for every value, some text of it | `no_writing` |
+| A function that gives data on every value gives the same data on all | `all_the_same` |
+| Data can be written down by a program | `data_written` |
+| A text of a call is put together from texts of its parts | `text_call` |
+| Any way of writing values as data that some program can read goes over into text, by a program | `most_general`, `text_read` |
+
+In Longley's setting of partial combinatory algebras this is an adjunction, with the interpreter as
+its counit. The table has what that comes to here; the adjunction itself is not stated in Lean.
+It does not single out this language: others should have the same.
+
 ### Nothing returns
 
 `Ask/` is a language with two things to do: look at something (`split`), or send something
@@ -388,6 +411,10 @@ That a function takes apart a pair of its argument and what waits is in Curien a
 
 That translations like `Ask/FromSmall.lean` do not keep all equalities is known since Meyer and
 Riecke (*Continuations may be unreasonable*, 1988).
+
+Comparing algebras of programs by translating one into the other is Longley's (*Realizability
+Toposes and Language Semantics*, 1995); we have it from Faber and van Oosten (*More on geometric
+morphisms between realizability toposes*, 2014).
 
 That an interpreter can take its order of evaluation from the language below, and how to stop it,
 is Reynolds's (1972): it passes on what is to be done with an answer.

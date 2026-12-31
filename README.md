@@ -12,6 +12,8 @@ tower: an interpreter for the language, written in the language, running itself,
 itself, to any height. If the program at the top still gives the right answer, the design is
 sound. Here that is proved in Lean 4 rather than tried.
 
+To read about the language first, without any Lean: [`SIX-FORMS.md`](SIX-FORMS.md).
+
 ## What is here
 
 **The six forms.** Variables, `lambda`, application, `nil`, `cons`, and `split`, which asks
