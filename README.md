@@ -34,6 +34,15 @@ went wrong when something does.
   machine's language is this one.
 - Every program of it translates into the six forms with the same answers and the same errors.
 
+**Sending.** The six forms again, in a language where nothing returns: a function is a `split`
+closed up, and one can only send to it. This is continuation-passing style, long known.
+
+- It interprets itself, to any height, whatever the program does: answer, go wrong, or never end.
+- The six forms translate into it with the same answers.
+- There is no order of evaluation left to choose. For a program that does not go wrong, its
+  interpreter is right on any machine that shares the rules, however long the machine puts
+  things off.
+
 **The interface.** A few assumptions about any system: things show, and things can be put
 together. The Lisp is built on them. The six forms are not yet: they start from lambda calculus.
 
@@ -47,6 +56,7 @@ The statements, each with the name of its theorem, and what is assumed or not sh
 | `Kamea/Interface/` | The assumptions, and a system that reads its own description |
 | `Kamea/Lisp/` | The ten-form Lisp, its interpreters, and what they settle |
 | `Kamea/Small/` | The six forms, and the Lisp translated into them (`FromLisp.lean`) |
+| `Kamea/Send/` | Sending, its interpreter, and the six forms translated into it |
 | `Kamea/Trees.lean` | Tree calculus, for comparison |
 | `Kamea/Closed.lean` | From where a function can be opened, and from where not |
 | `Kamea/KernelRfl.lean` | A tactic used by the proofs |

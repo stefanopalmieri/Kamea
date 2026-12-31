@@ -23,6 +23,11 @@ import Kamea.Small.Basic
 import Kamea.Small.Needed
 import Kamea.Small.FromLisp
 
+-- Sending: the same with nothing that returns
+import Kamea.Send.Basic
+import Kamea.Send.FromSmall
+import Kamea.Send.Anyhow
+
 -- Tree calculus, for comparison
 import Kamea.Trees
 

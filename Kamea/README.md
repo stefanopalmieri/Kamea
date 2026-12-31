@@ -261,6 +261,28 @@ function, but the Lisp can, by `pair?` and by its errors. So every value carries
 kind and every result a mark of whether it went well. Not shown: that equals in the Lisp stay
 equal once translated, where a six-form program could hand them things that carry no marks.
 
+### Nothing returns
+
+`Send/` is a language with two things to do: look at data (`split`), or send something
+finished to something closed (`send`), and that is the end of one's part. Expressions are
+`nil`, `cons`, variables and `close`, and are only read off, never run. A function is a
+`split` closed up: it is sent its argument together with whatever waits for the answer.
+
+| Statement | Name |
+|---|---|
+| It interprets itself, to any height, with the same answers in data | `self_interprets`, `tower_correct` |
+| It goes wrong, or runs for ever, exactly when the program does | `tower_stuck`, `tower_ends` |
+| Every program of the six forms has the same answers translated, and through the tower | `same_answer`, `tower_down` |
+| A program that does not go wrong has the same answers on a machine that puts off what it likes, and does as it likes where the language is silent | `same_anyhow` |
+| So the interpreter is right about such a program on every such machine | `interp_anyhow` |
+| It does not settle the silent cases: what the machine does there can come through | `silence_passes` |
+
+It is no smaller than the six forms: variables, three for data, and two for what is closed.
+Its interpreter is longer, 881 pairs (`self_size`) against 629. The order in which the six
+forms are worked out has not vanished; it is written out in the translation. Not shown: that
+a program of the six forms which goes wrong or never ends does the same translated. The
+stranger's machine is assumed to share the rules, and lexical scope.
+
 ## What Lean's version chooses
 
 These are choices made to write it down, not further claims about the world.
@@ -285,6 +307,12 @@ The first assumption is inspired by Husserl, who would not accept all of it: he 
 things, not quales, and from consciousness, not any system. *Role* is close to his
 *syntactical form* (*Formale und transzendentale Logik*, 1929, Appendix I). That appendix is
 about judgments; applying it to quales is our step.
+
+`Send/` is continuation-passing style. Reynolds (*Definitional Interpreters*, 1972) used it to
+free an interpreter from the order of the language below; Plotkin (*Call-by-name, call-by-value
+and the λ-calculus*, 1975) gave the translation and proved that order then makes no difference.
+That a function takes apart a pair of its argument and what waits is in Curien and Herbelin
+(*The duality of computation*, 2000), and Curien and Munch-Maccagnoni (2010).
 
 Tree calculus is Barry Jay's (*Reflective Programs in Tree Calculus*, 2021), with the rules
 now used at treecalcul.us, suggested by Johannes Bader. That one program can compare any two is
