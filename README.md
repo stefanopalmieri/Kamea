@@ -21,6 +21,11 @@ three forms for data.
 - It interprets itself from its own text, to any height.
 - Two programs that always do the same can be exchanged anywhere.
 - An interpreter written in it uses every form, except perhaps `nil`.
+- It has two interpreters. The short one goes along with the machine below: on one that puts
+  arguments off, it describes another language. The longer one says what is left unsaid, and is
+  right on any machine that shares the rules, whatever that puts off, in whatever order, and
+  whatever it does when a program goes wrong. If it is also right about that machine, the
+  machine's language is the six forms.
 
 **The Lisp of ten forms**, in the manner of McCarthy's of 1960: `quote`, variables, `lambda`,
 application, `if`, `car`, `cdr`, `pair?`, `cons` and `eq?`. It has named atoms, and says what

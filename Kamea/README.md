@@ -261,6 +261,30 @@ function, but the Lisp can, by `pair?` and by its errors. So every value carries
 kind and every result a mark of whether it went well. Not shown: that equals in the Lisp stay
 equal once translated, where a six-form program could hand them things that carry no marks.
 
+### An interpreter that says what is left unsaid
+
+The interpreter of `Small/Basic.lean` leaves calls to the machine below, and so leaves open when
+an argument is worked out and what comes of a program that goes wrong. `Small/Settled.lean` has
+another. It works out every argument first, sees that a thing is a function before calling it,
+and goes on for ever where a program goes wrong, so that nothing comes of it. It leans on none of
+this itself: whatever it hands over is already worked out.
+
+A machine, here, shares the six rules, lexical scope, and how text is read as a program. It may
+put off an argument or a part of a pair, each time as it likes; it may work out the parts of a
+program in any order; and where a program goes wrong it may do anything.
+
+| Statement | Name |
+|---|---|
+| Reading any program, it never needs an argument put off or worked out for it, and never goes wrong | `never_silent` |
+| It is right about every program on every machine: the same answers, and an end only if there is one | `interp_anyhow` |
+| If on some machine every program comes to the same directly and read, that machine's language is the six forms | `settles` |
+| There is such a machine | `settles_applies`, `eager_agrees` |
+| It interprets itself, to any height | `tower_correct` |
+| On a lazy machine the short interpreter gives an answer to a program that has none, as that machine does | `old_goes_along` |
+
+It is 2,426 pairs (`E_size`) against 629. That nothing comes of a program that goes wrong is our
+choice; that the interpreter carries it to any machine is what is shown.
+
 ### Nothing returns
 
 `Ask/` is a language with two things to do: look at something (`split`), or send something
@@ -364,6 +388,9 @@ That a function takes apart a pair of its argument and what waits is in Curien a
 
 That translations like `Ask/FromSmall.lean` do not keep all equalities is known since Meyer and
 Riecke (*Continuations may be unreasonable*, 1988).
+
+That an interpreter can take its order of evaluation from the language below, and how to stop it,
+is Reynolds's (1972): it passes on what is to be done with an answer.
 
 `Three/` hands what a function keeps to it as data, which is closure conversion. Doing without
 variables is older: Schönfinkel's and Curry's combinators, and, closer to this, the categorical
