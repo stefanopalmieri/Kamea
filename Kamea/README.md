@@ -293,6 +293,28 @@ interpreter's text is longer, 1,456 pairs (`self_size`) against 629. The order i
 forms are worked out has not vanished; it is written out in the translation. Not shown: that a
 program of the six forms which goes wrong or never ends does the same translated.
 
+### Without variables
+
+`Three/` is `Ask/` with three places instead of variables: *kept*, *left* and *right*. `split`
+puts the parts of a pair left and right. `close e c` keeps `e`; when something is sent to it, `c`
+runs with that kept, what was sent on the left, and nil on the right. Nothing reaches outward for
+a name. The rules are silent in one case, when something is sent to data.
+
+| Statement | Name |
+|---|---|
+| It interprets itself, to any height; it goes wrong, or runs for ever, exactly when the program does | `tower_correct`, `tower_wrong`, `tower_ends` |
+| Given any program, the interpreter never comes to where the rules are silent, and says `wrong` where the program goes wrong | `never_silent`, `says_wrong` |
+| It is right about every program on every machine that shares the rules | `interp_anyhow`, `tower_anyhow` |
+| If on such a machine every program comes to the same directly and read, the machine's language is this one; and there is such a machine | `settles`, `settles_applies` |
+| Every program of `Ask/` translates: the same answers in data, wrong and endless when it was | `same_answer`, `down_wrong`, `down_end` |
+| So the six forms have the same answers without variables, through the tower at any height | `tower_down` |
+
+So variables are not needed, and lexical scope is no longer among what a machine must share. It
+must still share how text is read as a program, what the three places are, and what `split`,
+`send` and `close` do when all is well. The price is length: the interpreter's text is 3,859
+pairs (`self_size`), arranged by hand; a shorter one may exist. Nil on the right is our choice.
+Not shown: that fewer than three places would not do.
+
 ## What Lean's version chooses
 
 These are choices made to write it down, not further claims about the world.
@@ -323,6 +345,10 @@ free an interpreter from the order of the language below; Plotkin (*Call-by-name
 and the λ-calculus*, 1975) gave the translation and proved that order then makes no difference.
 That a function takes apart a pair of its argument and what waits is in Curien and Herbelin
 (*The duality of computation*, 2000), and Curien and Munch-Maccagnoni (2010).
+
+`Three/` hands what a function keeps to it as data, which is closure conversion. Doing without
+variables is older: Schönfinkel's and Curry's combinators, and, closer to this, the categorical
+abstract machine of Cousineau, Curien and Mauny (1985).
 
 Tree calculus is Barry Jay's (*Reflective Programs in Tree Calculus*, 2021), with the rules
 now used at treecalcul.us, suggested by Johannes Bader. That one program can compare any two is

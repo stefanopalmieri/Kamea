@@ -28,6 +28,11 @@ import Kamea.Ask.Basic
 import Kamea.Ask.FromSmall
 import Kamea.Ask.Settled
 
+-- The same without variables: three places
+import Kamea.Three.Basic
+import Kamea.Three.Settled
+import Kamea.Three.FromAsk
+
 -- Tree calculus, for comparison
 import Kamea.Trees
 

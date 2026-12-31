@@ -47,6 +47,13 @@ is written.
 - So it is right about every program, on any machine that shares the rules. If it is also
   right about that machine, the machine's language is this one, bad programs included.
 
+**Three places.** Sending again, without variables. Whatever runs has three places, *kept*,
+*left* and *right*, and what is closed says what it keeps. There is no scope.
+
+- It has its tower, and its interpreter settles as much, with less to share: no variables, so
+  none can be unbound, and the rules leave one case open, when something is sent to data.
+- Every program with variables translates into it: the same answers, wrong and endless alike.
+
 **The interface.** A few assumptions about any system: things show, and things can be put
 together. The Lisp is built on them. The six forms are not yet: they start from lambda calculus.
 
@@ -61,6 +68,7 @@ The statements, each with the name of its theorem, and what is assumed or not sh
 | `Kamea/Lisp/` | The ten-form Lisp, its interpreters, and what they settle |
 | `Kamea/Small/` | The six forms, and the Lisp translated into them (`FromLisp.lean`) |
 | `Kamea/Ask/` | Sending, its interpreter and what that settles, and the six forms translated into it |
+| `Kamea/Three/` | Sending without variables, and the translation that removes them |
 | `Kamea/Trees.lean` | Tree calculus, for comparison |
 | `Kamea/Closed.lean` | From where a function can be opened, and from where not |
 | `Kamea/KernelRfl.lean` | A tactic used by the proofs |
