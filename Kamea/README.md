@@ -315,6 +315,22 @@ must still share how text is read as a program, what the three places are, and w
 pairs (`self_size`), arranged by hand; a shorter one may exist. Nil on the right is our choice.
 Not shown: that fewer than three places would not do.
 
+### What the six forms promise
+
+`Returns.lean` asks what is lost on the way down, with two pairs of programs: call `f` then `g`,
+or `g` then `f`; call `f` twice, or once and use its answer twice.
+
+| Statement | Name |
+|---|---|
+| In the six forms each pair can be exchanged anywhere | `order`, `once`, `cannot_tell` |
+| Translated into sending, each pair is told apart by something put around it | `order_shows`, `once_shows` |
+| And so without variables, and through the tower at any height | `shows_below` |
+| Nothing that was itself translated from the six forms can tell them apart | `among_themselves` |
+
+In the six forms a function that is called can do one thing with its answer: give it back where
+it was called, once. Below, it is handed what waits, and may pass it by or keep it. The promise
+is made by leaving that out of the language. Not shown: that this is all that is lost.
+
 ## What Lean's version chooses
 
 These are choices made to write it down, not further claims about the world.
@@ -345,6 +361,9 @@ free an interpreter from the order of the language below; Plotkin (*Call-by-name
 and the λ-calculus*, 1975) gave the translation and proved that order then makes no difference.
 That a function takes apart a pair of its argument and what waits is in Curien and Herbelin
 (*The duality of computation*, 2000), and Curien and Munch-Maccagnoni (2010).
+
+That translations like `Ask/FromSmall.lean` do not keep all equalities is known since Meyer and
+Riecke (*Continuations may be unreasonable*, 1988).
 
 `Three/` hands what a function keeps to it as data, which is closure conversion. Doing without
 variables is older: Schönfinkel's and Curry's combinators, and, closer to this, the categorical

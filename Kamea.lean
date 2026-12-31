@@ -33,6 +33,9 @@ import Kamea.Three.Basic
 import Kamea.Three.Settled
 import Kamea.Three.FromAsk
 
+-- What the six forms promise, and the languages below do not
+import Kamea.Returns
+
 -- Tree calculus, for comparison
 import Kamea.Trees
 

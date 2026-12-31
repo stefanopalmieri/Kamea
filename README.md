@@ -54,6 +54,11 @@ is written.
   none can be unbound, and the rules leave one case open, when something is sent to data.
 - Every program with variables translates into it: the same answers, wrong and endless alike.
 
+**What the six forms promise.** The languages below give the same answers, but not the same
+equalities. In the six forms no program can tell which of two functions was called first, or
+whether one was called once or twice. Translated, what is around them can tell: a function is
+handed whatever waits for its answer, and need not give it back.
+
 **The interface.** A few assumptions about any system: things show, and things can be put
 together. The Lisp is built on them. The six forms are not yet: they start from lambda calculus.
 
@@ -69,6 +74,7 @@ The statements, each with the name of its theorem, and what is assumed or not sh
 | `Kamea/Small/` | The six forms, and the Lisp translated into them (`FromLisp.lean`) |
 | `Kamea/Ask/` | Sending, its interpreter and what that settles, and the six forms translated into it |
 | `Kamea/Three/` | Sending without variables, and the translation that removes them |
+| `Kamea/Returns.lean` | What is lost when the six forms are translated |
 | `Kamea/Trees.lean` | Tree calculus, for comparison |
 | `Kamea/Closed.lean` | From where a function can be opened, and from where not |
 | `Kamea/KernelRfl.lean` | A tactic used by the proofs |
