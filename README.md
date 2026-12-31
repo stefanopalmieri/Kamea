@@ -66,6 +66,11 @@ equalities. In the six forms no program can tell which of two functions was call
 whether one was called once or twice. Translated, what is around them can tell: a function is
 handed whatever waits for its answer, and need not give it back.
 
+**Which languages can read themselves.** Take any language whose programs can be put together from
+calls, and which has data in pairs. One of its programs can read all the others exactly when
+everything in it can be had, by calling, from data and a finite list of beginnings. Both Lisps
+are cases of this, and so is tree calculus.
+
 **The interface.** A few assumptions about any system: things show, and things can be put
 together. The Lisp is built on them. The six forms are not yet: they start from lambda calculus.
 
@@ -79,6 +84,7 @@ The statements, each with the name of its theorem, and what is assumed or not sh
 | `Kamea/Interface/` | The assumptions, and a system that reads its own description |
 | `Kamea/Lisp/` | The ten-form Lisp, its interpreters, and what they settle |
 | `Kamea/Small/` | The six forms, and the Lisp translated into them (`FromLisp.lean`) |
+| `Kamea/Features/` | What a language needs to read itself |
 | `Kamea/Ask/` | Sending, its interpreter and what that settles, and the six forms translated into it |
 | `Kamea/Three/` | Sending without variables, and the translation that removes them |
 | `Kamea/Returns.lean` | What is lost when the six forms are translated |

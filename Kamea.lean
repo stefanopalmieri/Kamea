@@ -26,6 +26,13 @@ import Kamea.Small.Settled
 import Kamea.Small.Values
 import Kamea.Lisp.Values
 
+-- Which languages can read themselves
+import Kamea.Features.Basic
+import Kamea.Features.Small
+import Kamea.Features.SmallForms
+import Kamea.Features.Lisp
+import Kamea.Features.Trees
+
 -- Sending, and able to ask what kind of thing it was handed
 import Kamea.Ask.Basic
 import Kamea.Ask.FromSmall

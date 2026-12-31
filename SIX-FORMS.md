@@ -125,6 +125,13 @@ of programs. We have proved the parts in Lean, not yet the statement in his term
 what kind of thing a language that reads its own text is. It does not say which: the ten-form Lisp
 has the same pairing, proved in the same way, though it has many atoms and errors. That the text is made of `nil` and pairs is what is Lisp about it.
 
+What does a language need, to read itself? Suppose a call gives at most one answer, programs can be put
+together from calls, and there is data in pairs that programs build and take apart. Then one
+program can read all the others exactly when there are **finitely many beginnings**: everything
+can be had, by calling, from data and some finite list. So a handful of forms is enough, and the
+interpreter need not be assumed. This is true of many languages, not of Lisp alone. It does not
+say why Lisp does it so briefly.
+
 ## What is taken for granted
 
 The stranger must still bring:
@@ -189,6 +196,8 @@ Most of the ideas, and we know of no single part here that is surely new.
   the abstract.
 - Calling two things the same when no program can tell them apart is standard since Morris (1968).
 - Tree calculus is Barry Jay's.
+- What a language needs to read itself is close to a theorem of Faber and van Oosten (2014), who have
+  numbers where we have data in pairs.
 
 What we have not found elsewhere, after looking but not exhaustively, is the whole put together:
 one small language with both kinds of thing, reading its own text to any height, fixing its own
@@ -213,6 +222,8 @@ meaning on any machine that shares the rules, and all of it checked by a proof a
 | The short interpreter is right about functions too | `interp_alike`, `tower_alike` | `Small/Values.lean` |
 | Text to value, and not back; text is the most general way | `read_text`, `no_writing`, `most_general` | `Small/Values.lean` |
 | The ten-form Lisp has the same pairing | the same names | `Lisp/Values.lean` |
+| A language reads itself exactly when it has finitely many beginnings | `self_reading` | `Features/Basic.lean` |
+| Both Lisps have what that takes | `small_has`, `lisp_has` | `Features/SmallForms.lean`, `Features/Lisp.lean` |
 | No program of it answers whether a thing is a function | `no_function_test` | `Lisp/Values.lean` |
 | The ten-form Lisp translates into the six | `same_answer`, `same_end` | `Small/FromLisp.lean` |
 | The six translate into sending, and into three places | `same_answer`, `tower_down` | `Ask/FromSmall.lean`, `Three/FromAsk.lean` |

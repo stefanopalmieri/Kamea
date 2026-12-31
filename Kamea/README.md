@@ -316,6 +316,34 @@ interpreter gives for an error is the same error, with something like at fault. 
 | What gives data on the function that never answers gives the same on every function and every atom, but not on pairs | `Lisp.Values.all_the_same` |
 | So no program answers whether a thing is a function; from outside it can be seen, by an error | `no_function_test`, `seen_outside` |
 
+### Which languages can read themselves
+
+`Features/` asks what it takes, of any language and not only these. A language there is what its
+closed programs come to, and calling, with three things assumed (`Lang`): a call has at most one
+result; programs can be put together from calls (`K` and `S`); and there is data, some of it in
+pairs, which programs build and take apart. No text and no interpreter is assumed.
+
+It has *finitely many beginnings* (`Finite`) if every value can be had, by calling, from data and
+some finite list of values, as far as programs can tell.
+
+| Statement | Name |
+|---|---|
+| Some program reads every value from data exactly when there are finitely many beginnings | `self_reading` |
+| Exactly then there is a most general way of writing values as data | `self_reading` |
+| Any two most general ways go over into each other, by programs | `Lang.MostGeneral.unique` |
+| If functions that never answer look alike (`Opaque`), and each datum is recognised by some program (`Recognises`), no program writes every value down in a way that some program reads | `no_writing` |
+| All of it together | `pairing` |
+| The six forms have all three; so do the ten | `small_has`, `lisp_has` |
+| Tree calculus has all but `Opaque`, and there a program writes every value down | `trees_has`, `trees_write` |
+| Endlessly many trees at once have the rest, but not finitely many beginnings | `many_not_finite` |
+
+For the six forms, `SmallForms.finite_by_forms` gives the beginnings from the forms, one for each and two for
+variables, without the interpreter. For the ten they are had only from the interpreter that is there.
+Likeness here is by the data programs give; for the ten forms it does not see errors.
+
+This does not single out Lisp. Not shown: that each of the three things assumed is needed, or
+`Recognises`; and why an interpreter for a Lisp is so short.
+
 ### Nothing returns
 
 `Ask/` is a language with two things to do: look at something (`split`), or send something
@@ -422,7 +450,8 @@ Riecke (*Continuations may be unreasonable*, 1988).
 
 Comparing algebras of programs by translating one into the other is Longley's (*Realizability
 Toposes and Language Semantics*, 1995); we have it from Faber and van Oosten (*More on geometric
-morphisms between realizability toposes*, 2014).
+morphisms between realizability toposes*, 2014). Their Theorem 3.5 is close to `self_reading`, with
+numbers for data; we have not found it for data in pairs.
 
 That an interpreter can take its order of evaluation from the language below, and how to stop it,
 is Reynolds's (1972): it passes on what is to be done with an answer.
